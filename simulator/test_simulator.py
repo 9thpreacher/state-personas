@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import unittest
 
+from simulator.bilateral_backtest import run_bilateral_backtest_and_calibration
+from simulator.bilateral_engine import run_chn_usa_bilateral_game
 from simulator.china_history import get_china_episodes
 from simulator.china_verifier import run_china_verification_lab
 from simulator.closed_loop import (
@@ -22,7 +24,11 @@ from simulator.data_pipeline import evaluate_personality_on_objective_data
 from simulator.engine import _cap_delta, compute_polity_tide, load_nation_card, run_recursive_backtest
 from simulator.event_oracle import predict_black_swan_reaction
 from simulator.live_feeds import parse_event_text_to_shock
+from simulator.prospective_ledger import LEDGER_JSON_PATH, generate_prospective_ledger, verify_locked_ledger
 from simulator.recursive_trainer import predict_behavior_from_stimulus, run_recursive_evolution
+from simulator.strict_quarterly_blind_test import run_strict_zero_spoiler_test
+from simulator.usa_verifier import run_usa_verification_lab
+from simulator.walkforward_lab import run_100q_walkforward_lab
 from simulator.validation import (
     run_ablation_benchmark,
     run_parameter_calibration_sweep,
@@ -291,6 +297,96 @@ class TestChinaSimulator(unittest.TestCase):
         parsed_en = parse_event_text_to_shock("Total semiconductor embargo and 100% tariff shock")
         self.assertTrue(parsed_en["trauma_trigger"])
         self.assertEqual(parsed_en["tariff_shock"], 100.0)
+
+    def test_usa_18_benchmark_beats_null_hypothesis(self) -> None:
+        rep = run_usa_verification_lab()
+        self.assertEqual(rep["episode_count"], 18)
+        nl = rep["null_no_personality"]
+        final = rep["stages"][-1]
+        self.assertGreater(rep["personality_advantage_brier"], 0.18)
+        self.assertLess(final["brier"], 0.08)
+        self.assertGreaterEqual(final["accuracy"], 0.90)
+        self.assertGreater(final["accuracy"], nl["accuracy"] + 0.40)
+
+    def test_chn_usa_bilateral_emergent_truce_via_global_pools(self) -> None:
+        blitz = run_chn_usa_bilateral_game(scenario="us_tech_tariff_blitz", num_quarters=16)
+        recession = run_chn_usa_bilateral_game(scenario="global_recession_crash", num_quarters=16)
+        # Blitz must trigger high mineral inflation pain AND subsequent emergent dual-brain truce
+        self.assertGreater(blitz["summary"]["peak_minerals_pain"], 0.60)
+        self.assertGreaterEqual(len(blitz["summary"]["clash_quarters"]), 1)
+        self.assertGreaterEqual(len(blitz["summary"]["truce_quarters"]), 2)
+        # Recession crash should induce emergent cooperative de-escalation without clash
+        self.assertEqual(len(recession["summary"]["clash_quarters"]), 0)
+        self.assertGreaterEqual(len(recession["summary"]["truce_quarters"]), 2)
+
+    def test_bilateral_2018_2025_backtest_and_oos_calibration(self) -> None:
+        rep = run_bilateral_backtest_and_calibration()
+        bf, af = rep["before_calibration"], rep["after_calibration"]
+        # Error-weighted calibration strictly on 2018-2023 must lower BOTH train and unseen 2024-2025 OOS Brier
+        self.assertLess(af["train"]["joint_brier"], bf["train"]["joint_brier"])
+        self.assertLess(af["oos"]["joint_brier"], bf["oos"]["joint_brier"])
+        self.assertEqual(af["oos"]["both_accuracy"], 1.0)
+        # Verify every trait adjustment strictly obeyed the <=10% single-step cap
+        for adj in rep["trait_adjustments"]:
+            ratio = abs(adj["after"] - adj["before"]) / max(1e-6, abs(adj["before"]))
+            self.assertLessEqual(ratio, 0.101)
+
+    def test_strict_zero_spoiler_32q_beats_all_baselines(self) -> None:
+        rep = run_strict_zero_spoiler_test()
+        a = rep["all_31q"]
+        o = rep["oos_2024_2025"]
+        self.assertEqual(a["quarters"], 31)
+        self.assertEqual(o["quarters"], 8)
+        # Must strictly beat Null Macro-Only, Persistence, and Base-Rate on BOTH full 31Q and unseen 2024-2025 OOS
+        self.assertLess(a["brier_model"], a["brier_null_macro"] - 0.05)
+        self.assertLess(a["brier_model"], a["brier_persistence"] - 0.05)
+        self.assertLess(a["brier_model"], a["brier_baserate"] - 0.05)
+        self.assertLess(o["brier_model"], o["brier_null_macro"] - 0.04)
+        self.assertLess(o["brier_model"], o["brier_persistence"] - 0.08)
+        # False Positive Rate across 20 quiet/truce quarters must remain strictly low (<= 15%)
+        self.assertLessEqual(a["false_positive_rate"], 0.15)
+        self.assertGreater(a["avg_prob_on_escalation"], a["avg_prob_on_quiet"] + 0.15)
+
+    def test_100q_walkforward_bayesian_beats_baselines_significantly(self) -> None:
+        rep = run_100q_walkforward_lab()
+        self.assertEqual(rep["panel_quarters"], 100)
+        self.assertEqual(rep["blind_walkforward_quarters"], 60)
+        w60 = rep["walkforward_60q_2011_2025"]
+        w32 = rep["walkforward_32q_2018_2025"]
+        sig60 = rep["block_bootstrap_60q"]
+        sig32 = rep["block_bootstrap_32q"]
+
+        # Full 15-year (60Q) strict expanding-window walk-forward:
+        # Bayesian personality model (M5a) must beat Climatology, Macro-Only, and Macro+Realism
+        self.assertLess(w60["m5a_bayes_persona"]["brier"], w60["m0_climatology"]["brier"] - 0.015)
+        self.assertLess(w60["m5a_bayes_persona"]["brier"], w60["m2_macro_only"]["brier"] - 0.025)
+        self.assertGreater(w60["m5a_bayes_persona"]["roc_auc"], 0.65)
+        self.assertTrue(sig60["m5a_vs_macro_only"]["significant_p05"])
+        self.assertTrue(sig60["m5a_vs_realism"]["significant_p05"])
+
+        # Trade/Tech War Era (32Q, 2018-2025): strong AUC (>= 0.80), BSS >= +0.25, and p < 0.01 vs baselines
+        self.assertGreater(w32["m5a_bayes_persona"]["roc_auc"], 0.80)
+        self.assertGreater(w32["m5b_bayes_full"]["roc_auc"], 0.84)
+        self.assertGreater(w32["m5b_bayes_full"]["bss"], 0.30)
+        self.assertTrue(sig32["m5a_vs_climatology"]["significant_p05"])
+        self.assertTrue(sig32["m5b_vs_macro_only"]["significant_p05"])
+        # Learned signs must match psychological theory (ENTP tide > 0, pain exhaustion brake < 0)
+        lw = rep["latest_learned_weights"]["m5a_bayes_persona"]
+        self.assertGreater(lw["entp_tide_drive"], 0.25)
+        self.assertLess(lw["pain_exhaustion_brake"], -0.15)
+
+    def test_prospective_ledger_sha256_integrity_and_bounds(self) -> None:
+        self.assertTrue(LEDGER_JSON_PATH.exists())
+        self.assertTrue(verify_locked_ledger())
+        led = generate_prospective_ledger(lock_timestamp_utc="2026-01-01T00:00:00Z")
+        self.assertEqual(len(led["locked_forecasts"]), 7)
+        self.assertEqual(led["locked_forecasts"][0]["quarter"], "2026Q2")
+        self.assertEqual(led["locked_forecasts"][-1]["quarter"], "2027Q4")
+        for row in led["locked_forecasts"]:
+            self.assertGreaterEqual(row["p_m5a_objective_persona"], 0.0)
+            self.assertLessEqual(row["p_m5a_objective_persona"], 1.0)
+            self.assertGreaterEqual(row["p_m5b_dual_layer"], 0.0)
+            self.assertLessEqual(row["p_m5b_dual_layer"], 1.0)
 
 
 if __name__ == "__main__":

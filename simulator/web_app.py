@@ -10,6 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict
 
+from simulator.bilateral_backtest import run_bilateral_backtest_and_calibration
+from simulator.bilateral_engine import run_chn_usa_bilateral_game
 from simulator.china_verifier import run_china_verification_lab
 from simulator.closed_loop import (
     DynamicEnvironment,
@@ -24,6 +26,9 @@ from simulator.engine import load_nation_card
 from simulator.event_oracle import predict_black_swan_reaction
 from simulator.live_feeds import fetch_live_macro_snapshot, fetch_live_news_headlines
 from simulator.recursive_trainer import run_recursive_evolution
+from simulator.strict_quarterly_blind_test import run_strict_zero_spoiler_test
+from simulator.usa_verifier import run_usa_verification_lab
+from simulator.walkforward_lab import run_100q_walkforward_lab
 from simulator.validation import (
     run_ablation_benchmark,
     run_parameter_calibration_sweep,
@@ -187,11 +192,24 @@ class SimulatorHTTPHandler(BaseHTTPRequestHandler):
                     "news": fetch_live_news_headlines(limit=8),
                 }
             )
+        elif self.path == "/api/usa-verify":
+            rep = run_usa_verification_lab()
+            rep["optimized_traits"] = asdict(rep["optimized_traits"])
+            self._send_json(rep)
+        elif self.path == "/api/bilateral-backtest":
+            rep = run_bilateral_backtest_and_calibration()
+            rep["calibrated_chn"] = asdict(rep["calibrated_chn"])
+            rep["calibrated_usa"] = asdict(rep["calibrated_usa"])
+            self._send_json(rep)
+        elif self.path == "/api/strict-blind-test":
+            self._send_json(run_strict_zero_spoiler_test())
+        elif self.path == "/api/walkforward-100q":
+            self._send_json(run_100q_walkforward_lab())
         else:
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
 
     def do_POST(self) -> None:
-        if self.path not in ("/api/simulate", "/api/predict-event"):
+        if self.path not in ("/api/simulate", "/api/predict-event", "/api/bilateral"):
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
             return
         length = int(self.headers.get("Content-Length", "0"))
@@ -200,6 +218,11 @@ class SimulatorHTTPHandler(BaseHTTPRequestHandler):
             payload = json.loads(raw.decode("utf-8"))
         except json.JSONDecodeError:
             self._send_json({"error": "Invalid JSON"}, status=HTTPStatus.BAD_REQUEST)
+            return
+        if self.path == "/api/bilateral":
+            scenario = str(payload.get("scenario", "us_tech_tariff_blitz"))
+            quarters = int(payload.get("num_quarters", 16))
+            self._send_json(run_chn_usa_bilateral_game(scenario=scenario, num_quarters=max(8, min(24, quarters))))
             return
         if self.path == "/api/predict-event":
             event_text = str(payload.get("event_text", "")).strip()

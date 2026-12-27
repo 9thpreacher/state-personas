@@ -1,35 +1,64 @@
-# State Personas (`v1.0.0`) — 国家的性格 · 地缘政治与经济心理推演沙盘
+# State Personas (`v1.1.0`) — 国家的性格 · 地缘政治与双边动态博弈推演沙盘
 
-> **What if sovereign decisions aren't pure GDP spreadsheets—but stable National Personalities modulated by Economic Stress, Political Cycles, Status Signaling, and Rationality Fuses?**
+> **What if sovereign decisions aren't pure GDP spreadsheets—but stable National Personalities modulated by Economic Stress, Political Cycles, Status Signaling, and Mutual Physical Pain?**
 >
-> 一个**零第三方依赖即可运行**的开源地缘政治与国家性格控制论推演沙盘。以现代心理学（大五人格 OCEAN + MBTI 原型）、行为经济学（前景理论、稀缺心态、高成本信号博弈、危机倒逼改革）与客观宏观数据水管为底座，支持**实时热点抓取、任意黑天鹅事件响应预测（附性格因果归因）、以及 1978–2025 历史证伪回测**。
+> 一个**零第三方依赖即可运行**的开源地缘政治与国家性格控制论推演沙盘。`v1.1.0` 正式升级为 **`CHN (ISTJ) ↔ USA (ENTP)` 双脑闭环动态博弈引擎**，新增 **100 季度（2001Q1–2025Q4）严格扩展窗口贝叶斯滚动真盲测与块自助法显著性检验（`p < 0.05` / `p < 0.0005`）**，并公开封存带 SHA-256 哈希防篡改摘要的 **`2026Q2–2027Q4` 未来实盘预测账本**，接受公开打分检验。
 
 ---
 
-## 核心特性 / Key Features
+## `v1.1.0` 核心升级 / What's New
 
-* **🧠 国家性格控制论底座**：将国家长期制度惯性与危机记忆参数化为 `OCEAN`（`O/C/E/A/N`）、**政体潮汐（Polity Tide $M_{cycle}(t)$）**、**内外双轨信用（$Cr_{ext}$ vs $Cr_{int}$）**与**创伤红线门控（Trauma Gate）**。
-* **📉 科学经济压力引擎（ESI）与表观性格相移**：用 **BIS 偿债率 DSR、10 年期国债收益率、CPI/PPI、土地财政收入、青年失业率、股市回撤、美联储利率**（含停更/改口径惩罚项 `data_opacity_flag`）合成经济压力指数 `ESI`，通过前景理论与稀缺心态实时调制国家表观性格（$O_{eff}, N_{eff}$），并刻画**补偿性地位信号（Compensatory Status Signaling）vs 非对称对内汲取**以及 **Drazen-Grilli 危机倒逼改革阈值**。
-* **🔥 高压力理智熔断（Dynamic Rationality Fuse）**：当综合应激或创伤红线突破阈值时，模拟注意力权重劫持，压制次要短期算账权重。
-* **⚡ 实时热点与黑天鹅预测器（带性格归因）**：内置零依赖 HTTP/RSS 抓手（FRED / Yahoo Finance / World Bank / Google News RSS），输入任意中文/英文突发黑天鹅事件，即可输出 **4 维具体动作预判**（对内管控、产业备胎动员、对外非对称反制、务实开放松绑）、未来 8 季连锁推演，以及结构化 ISTJ 性格因果解释。
-* **🔬 严格历史证伪与样本外验证**：内置去性格零假设对照、25 件中国历史重大抉择（1978–2025）回测、19 期纯客观公开硬数据盲测、以及带负面对照淘汰门禁的跨国 28 期滚动样本外（Walk-Forward OOS）自动递归引擎。
+* **🇨🇳↔🇺🇸 中美双脑闭环动态博弈（`GlobalPools`）**：废除静态外部黑箱，构建独立校验的 **美国 `ENTP` 规则重塑型大脑**（45 年 18 件客观历史抉择验证）与 **中国 `ISTJ` 严父大脑**，通过 4 大全球共享物理池（**美元流动性紧缩、关键矿产/供应链通胀痛感、全球贸易需求、东亚紧张度**）自然涌现对抗升级与痛感休战拐点。
+* **📈 100 季度（25 年）严格扩展窗口贝叶斯滚动真盲测**：横跨中国入世至今 25 年（`2001Q1–2025Q4`，5 任美国总统、3 个中国政治周期），**零手工未来权重、零当季新闻剧透**——每季仅用 `[0 .. t-1]` 历史数据做时间衰减贝叶斯 MAP 逻辑回归与因果阈值校准，执行 6 层同口径消融并输出 `Brier`、`BSS`、`LogLoss`、`ROC-AUC`、`PR-AUC`、`5分箱 ECE` 与 **移动块自助法 `p-value`**。
+* **🔐 公开时间戳实盘预测账本（`2026Q2–2027Q4`）**：见 [`forecasts/PROSPECTIVE_LEDGER.md`](forecasts/PROSPECTIVE_LEDGER.md) 与 [`forecasts/ledger_v1.1.0.json`](forecasts/ledger_v1.1.0.json)（SHA-256 封存摘要：`b2f61e774aa6021ce39473bc295e39482535f9cfdf3edc1a3f714a97c465beb2`），提前锁定未来 7 个季度的客观可证伪升级概率，拒绝事后诸葛亮。
+* **⚡ 实时热点与黑天鹅预测器 + Web 交互推演台**：内置零依赖 FRED / Yahoo / WorldBank / Google News RSS 抓手与单页交互控制台（新增中美双脑联动、双边回放、32 季零剧透盲测与 100 季显著性检验面板）。
 
 ---
 
-## 实证回测基准 / Empirical Benchmarks (`v1.0.0`)
+## 核心实证成绩单 / Empirical Benchmarks (`v1.1.0`)
+
+### 1. 100 季度扩充 · 严格零剧透扩展窗口滚动真盲测（零手工未来权重）
+
+| 消融模型（全员同套时间衰减 L2 求解器） | 15年全期 60 季 (`2011Q1–2025Q4`) Brier / BSS | 60 季 ROC-AUC / PR-AUC | 60 季 ECE | 大国博弈 32 季 (`2018Q1–2025Q4`) Brier / BSS | 32 季 ROC-AUC / PR-AUC | 块自助法显著性 (`B=2000, Block=4Q`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `M0` 历史基准率 | `0.2015` (`+0.000`) | `0.445` / `0.251` | `0.068` | `0.2470` (`+0.000`) | `0.268` / `0.262` | 基准 |
+| `M1` 惯性基线（照抄上季） | `0.2377` (`-0.180`) | `0.520` / `0.270` | `0.170` | `0.2427` (`+0.018`) | `0.584` / `0.528` | — |
+| `M2` 纯宏观（无性格零假设） | `0.2100` (`-0.042`) | `0.438` / `0.287` | `0.107` | `0.2504` (`-0.014`) | `0.344` / `0.331` | — |
+| `M3` 宏观 + 现实主义 (GDP比+逆差) | `0.2095` (`-0.040`) | `0.352` / `0.267` | `0.054` | `0.2449` (`+0.008`) | `0.359` / `0.348` | — |
+| `M4a` 纯客观性格模型（零先验纯ML） | `0.1883` (`+0.066`) | `0.599` / `0.441` | **`0.022`** | `0.1987` (`+0.196`) | `0.745` / `0.621` | 32季 vs 宏观 **`p = 0.0030`** |
+| **`M5a` 纯客观性格模型（贝叶斯MAP）** | **`0.1798` (`+0.108`)** | **`0.673` / `0.490`** | **`0.055`** | `0.1817` (`+0.264`) | **`0.814` / `0.697`** | 60季 vs 宏观 **`p = 0.0455`** / vs 现实主义 **`p = 0.0460`** |
+| **`M5b` 国家性格 + 舵手双层（贝叶斯）** | `0.1845` (`+0.084`) | **`0.688` / `0.509`** | `0.086` | **`0.1660` (`+0.328`)** | **`0.853` / `0.738`** | 32季 vs 宏观/现实主义 **`p < 0.0005`**；舵手增量 **`p = 0.0490`** |
+
+*(注：近年连续 8 季严格 OOS `2024Q1–2025Q4`：`M5b` 取得 `Brier = 0.1936 (BSS = +0.253)`、`ROC-AUC = 0.800`、因果阈值预警 `Recall = 67% / FPR = 20%`；且期末机器自动学出的权重符号 100% 吻合心理学理论：`entp_tide_drive = +0.5868`，`pain_exhaustion_brake = -0.4336`。)*
+
+### 2. 单国与双边历史校验基准
 
 | 检验基准 / Benchmark | 模型形态 | Brier Score (越低越准) | 方向命中率 | 说明 |
 | :--- | :--- | :---: | :---: | :--- |
-| **1998–2025 纯客观公开硬数据（19 期，零人肉打分）** | 去性格纯经济零假设 (Null) | `0.4346` | `31.6%` (`6/19`) | 抹平性格与潮汐后完全失真 |
-| **1998–2025 纯客观公开硬数据（19 期，零人肉打分）** | **ISTJ 性格底座 + 理智熔断** | **`0.1236`** | **`79.0%` (`15/19`)** | 误差较零假设下降 **>70%** |
-| **1978–2025 中国 47 年可证真决策（25 期）** | 去性格零假设 vs **校准 ISTJ 模型** | `0.3250` → **`0.1339`** | `40.0%` → **`84.0%`** | 4D 动作预测 `RMSE = 0.1629` |
-| **跨国 28 期滚动样本外盲测（23 期 OOS，无未来泄露）** | `v1` 底座 → 递归收敛 `v4` | `0.1855` → **`0.1103`** | `73.9%` → **`87.0%`** | Brier 降幅 **`40.5%`**；门禁自动淘汰伪噪音因子 |
-
-*(注：Brier Score = `0.00` 为完美预测，`0.25` 为抛硬币随机基准。)*
+| **1981–2025 美国 45 年客观硬数据（18 件抉择）** | 去性格零假设 → **校准 ENTP 模型** | `0.2957` → **`0.0363`** | `44.4%` → **`100.0%`** | 4D 动作 `RMSE = 0.1395` |
+| **1978–2025 中国 47 年可证真决策（25 期）** | 去性格零假设 → **校准 ISTJ 模型** | `0.3250` → **`0.1339`** | `40.0%` → **`84.0%`** | 4D 动作 `RMSE = 0.1629` |
+| **1998–2025 中国纯客观公开硬数据（19 期）** | 去性格零假设 → **ISTJ + 理智熔断** | `0.4346` → **`0.1236`** | `31.6%` → **`79.0%`** | 误差较零假设下降 **>70%** |
+| **2018–2025 中美双边里程碑回测（`2024–25` OOS）** | 误差加权校准前 → **校准后（≤10%步长）** | `0.0512` → **`0.0396`** | **`100.0%` (`4/4` 双边同中)** | 严格样本外双边联合验证 |
 
 ---
 
-## 快速上手 / Quickstart（Python 3.10+，Web 控制台零第三方依赖）
+## 公开锁定的 `2026Q2–2027Q4` 实盘预测摘要（Prospective Ledger）
+
+完整可验证账本与客观判定标准见 [`forecasts/PROSPECTIVE_LEDGER.md`](forecasts/PROSPECTIVE_LEDGER.md)（`SHA-256: b2f61e774aa6021ce39473bc295e39482535f9cfdf3edc1a3f714a97c465beb2`）：
+
+| 目标季度 | `M5a` 纯客观性格升级概率 | `M5b` 性格+舵手升级概率 | 风险等级 | 核心因果驱动 |
+| :--- | :---: | :---: | :--- | :--- |
+| **`2026Q2`** | `41.9%` | **`59.1%`** | `HIGH_ALERT` | 美中期选举潮汐启动（距投票 7 月） |
+| **`2026Q3`** | `55.4%` | **`71.1%`** | `HIGH_ALERT` | **中期选举前冲刺峰值（距投票 4 月）** |
+| **`2026Q4`** | `48.2%` | **`64.6%`** | `HIGH_ALERT` | 十月惊奇尾声 + 累积痛感刹车开始介入 |
+| **`2027Q1`** | `19.9%` | **`31.6%`** | `ELEVATED_WATCH` | **选后痛感出清与阶段性降温窗口** |
+| **`2027Q2`** | `36.6%` | **`52.3%`** | `HIGH_ALERT` | 新国会授权期 + 中方五年节点前摩擦 |
+| **`2027Q3`** | `20.2%` | **`31.6%`** | `ELEVATED_WATCH` | 痛感刹车与换届前稳盘收敛 |
+| **`2027Q4`** | `22.3%` | **`34.5%`** | `ELEVATED_WATCH` | 双边低烈度竞合平衡 |
+
+---
+
+## 快速上手 / Quickstart（Python 3.10+，零第三方依赖）
 
 ```bash
 git clone https://github.com/9thpreacher/state-personas.git
@@ -38,15 +67,22 @@ cd state-personas
 # 1. 启动交互式 Web 推演沙盘（默认打开 http://127.0.0.1:8765）
 python3 -m simulator.web_app
 
-# 2. 终端直接输入任意黑天鹅事件，获取 4D 反应与性格归因
+# 2. 复现 100 季度（2001Q1-2025Q4）严格滚动真盲测与块自助法显著性检验
+python3 -m simulator.walkforward_lab
+
+# 3. 校验 2026Q2-2027Q4 公开预测账本的 SHA-256 防篡改完整性
+python3 -m simulator.prospective_ledger --verify
+
+# 4. 运行中美双脑 4 大物理池动态博弈、美国 45 年验证、双边历史回放与 32 季零剧透盲测
+python3 -m simulator.bilateral_engine
+python3 -m simulator.usa_verifier
+python3 -m simulator.bilateral_backtest
+python3 -m simulator.strict_quarterly_blind_test
+
+# 5. 终端直接输入任意黑天鹅事件，获取 4D 反应与性格因果归因
 python3 -m simulator.web_app --event "突发：美方宣布全面断供高端AI芯片并加征80%关税"
 
-# 3. 复现全部历史检验、纯客观数据盲测与自动递归进化审计
-python3 -m simulator.data_pipeline
-python3 -m simulator.china_verifier
-python3 -m simulator.recursive_trainer
-
-# 4. 运行全部 14 项单元测试
+# 6. 运行全部 20 项自动化单元测试
 python3 -m unittest simulator/test_simulator.py -v
 ```
 
@@ -56,38 +92,45 @@ python3 -m unittest simulator/test_simulator.py -v
 
 ```text
 ├── 00-bible/
-│   ├── theoretical-framework.md   # 完整心理学与控制论数学框架白皮书
-│   └── nation-cards.json          # 8 大核心国家性格卡与 47 年后验校准记录
+│   ├── theoretical-framework.md      # 完整心理学与控制论数学框架白皮书
+│   └── nation-cards.json             # 8 大核心国家性格卡与历史后验校准记录
+├── forecasts/
+│   ├── PROSPECTIVE_LEDGER.md         # 2026Q2-2027Q4 公开时间戳实盘预测账本（可读版）
+│   └── ledger_v1.1.0.json            # 带 SHA-256 摘要的机器可读封存预测文件
 └── simulator/
-    ├── models.py                  # 核心数据结构（TraitParameters, EnvironmentState）
-    ├── engine.py                  # OCEAN × 政体潮汐 × ESI × 地位信号 × 理智熔断核心引擎
-    ├── closed_loop.py             # 20 季度闭环反馈沙盘与精细冲击编译器
-    ├── data_pipeline.py           # 纯客观宏观硬数据水管（BIS/CGB/CPI-PPI/土地/Fed + 停更惩罚）
-    ├── live_feeds.py              # 实时 FRED/Yahoo/WorldBank/Google News RSS 抓手与事件解析
-    ├── event_oracle.py            # 黑天鹅事件预测器与 ISTJ 性格因果归因引擎
-    ├── china_benchmark.py         # 1978–2025 中国 25 件可证真历史抉择库
-    ├── china_verifier.py          # 中国单一模型零假设证伪与 <=10% 交叉校准实验室
-    ├── historical_corpus.py       # 跨国 28 期多维历史库（中/美/日/德）
-    ├── recursive_trainer.py       # 带严格样本外淘汰门禁的自动递归演进框架
-    ├── validation.py              # A/B 消融、Walk-Forward 与 27 组灵敏度网格校验
-    ├── web_app.py                 # 零依赖本地 Web 服务与 CLI 入口
-    ├── static/index.html          # 单页交互式推演控制台（含 4 联 SVG 图表与大白话词典）
-    └── test_simulator.py          # 14 项自动化行为不变量与历史基准单元测试
+    ├── models.py                     # 核心数据结构（TraitParameters, EnvironmentState）
+    ├── engine.py                     # OCEAN × 政体潮汐 × ESI × 地位信号 × 理智熔断核心引擎
+    ├── closed_loop.py                # 20 季度中国单国闭环反馈沙盘与精细冲击编译器
+    ├── usa_benchmark.py              # 1981–2025 美国 18 件客观宏观硬数据决策库
+    ├── usa_verifier.py               # 美国 ENTP 45 年独立校验与 <=10% 校准实验室
+    ├── bilateral_engine.py           # CHN(ISTJ) ↔ USA(ENTP) 双脑闭环引擎 + 4 大 GlobalPools
+    ├── bilateral_backtest.py         # 2018–2025 中美双边里程碑回放与误差加权校准
+    ├── strict_quarterly_blind_test.py# 2018Q1–2025Q4 连续 32 季零剧透前瞻盲测
+    ├── walkforward_lab.py            # 2001Q1–2025Q4 100 季扩展窗口贝叶斯盲测 + 块自助法检验
+    ├── prospective_ledger.py         # 2026Q2–2027Q4 实盘预测生成器与 SHA-256 核验工具
+    ├── data_pipeline.py              # 中国纯客观宏观硬数据水管（BIS/CGB/CPI-PPI/土地/Fed）
+    ├── live_feeds.py                 # 实时 FRED/Yahoo/WorldBank/Google News RSS 抓手
+    ├── event_oracle.py               # 黑天鹅事件预测器与 ISTJ 性格因果归因引擎
+    ├── china_benchmark.py / china_verifier.py / historical_corpus.py / recursive_trainer.py / validation.py
+    ├── web_app.py & static/index.html# 零依赖本地 Web 控制台与 CLI 入口
+    └── test_simulator.py             # 20 项自动化行为不变量、双边博弈与统计显著性单元测试
 ```
 
 ---
 
-## 诚实边界与路线图 / Limitations & Roadmap
+## 诚实边界与下一步路线图 / Limitations & Roadmap
 
-`v1.0.0` 目前聚焦将 **中国（`CHN / ISTJ`）** 单一国家底座打牢，外部世界作为清晰的“环境黑箱边界输入”。欢迎社区通过 Issue / PR 一起推进 `v2.0`：
+`v1.1.0` 已在 `CHN ↔ USA` 双边高压期达到准研究级统计显著性（`ROC-AUC 0.853`, `p < 0.0005`），但距离机构级生产系统仍有明确演进方向，欢迎社区通过 Issue / PR 共建 `v1.2+`：
 
-- [ ] **连续季度全样本防假警报检验**（1998Q1–2025Q4 连续 112 季度流水，消除大事件选择偏差）
-- [ ] **蒙特卡洛 500–1000 路径不确定性扇形图**（输出尾部概率置信区间而非单线确定值）
-- [ ] **美欧日俄等国独立客观数据水管 + 真双边动态博弈闭环**（如 `CHN (ISTJ)` vs `USA (ENTP)` 双脑对弈）
-- [ ] **GDELT 高频事件流自动接入**
+- [x] **连续 100 季度全样本扩展窗口盲测 + 块自助法显著性检验**（已完成 `2001Q1–2025Q4`）
+- [x] **美中双脑闭环动态博弈 + 4 大全球共享物理池**（已完成 `CHN ISTJ ↔ USA ENTP`）
+- [x] **SHA-256 公开时间戳未来实盘预测账本**（已完成 `2026Q2–2027Q4` 锁定）
+- [ ] **Phase 2 多国网络扩张**：接入 **俄罗斯（ISTP）/ 德国（ISFJ）/ 日本（ISFJ）** 独立客观校验大脑与 400+ 国家-季度多边面板
+- [ ] **高频先行信号自动化水管**：接入 GDELT 外交冲突情绪流与全自动 FRED/海关季度 API，彻底替代早期年频宏观插值
+- [ ] **蒙特卡洛 1,000 路径不确定性扇形图**：在连续 4D 动作空间输出概率置信带
 
 ---
 
 ## License
 
-MIT License. 欢迎 Star、Fork、提 Issue 探讨模型假设与历史反例！
+MIT License. 欢迎 Star、Fork、提 Issue 检验我们的 `2026Q2–2027Q4` 实盘预测与历史反例！

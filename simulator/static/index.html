@@ -198,6 +198,8 @@
       <button class="secondary" style="background:#4338ca" onclick="toggleValidation()">🔬 历史回测 A/B 验证</button>
       <button class="secondary" style="background:#0f766e" onclick="toggleEvolution()">🧬 自动递归进化轨迹</button>
       <button class="secondary" style="background:#9a3412" onclick="toggleChinaVerify()">🇨🇳 中国 47 年 25 事件校验</button>
+      <button class="secondary" style="background:#1e40af" onclick="toggleUsaVerify()">🇺🇸 美国 45 年 18 事件校验</button>
+      <button class="secondary" style="background:#7e22ce" onclick="toggleBilateral()">🇨🇳↔🇺🇸 中美双脑动态博弈 (v2.0)</button>
       <button class="secondary" style="background:#1d4ed8" onclick="toggleObjectiveTest()">📊 纯客观硬数据验证</button>
       <button class="secondary" onclick="toggleGlossary()">📖 专有名词大白话词典</button>
     </div>
@@ -357,6 +359,67 @@
         </div>
         <div id="live-news-list" class="hidden" style="margin-bottom:12px;"></div>
         <div id="event-result" class="hidden" style="background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:12px;"></div>
+      </div>
+
+      <div id="bilateral-box" class="section-card hidden" style="border-color:#9333ea;">
+        <h3 style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>🇨🇳↔🇺🇸 中美双脑闭环博弈引擎（CHN ISTJ ↔ USA ENTP · 4 大全球共享物理池）</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="secondary" onclick="loadBilateral('baseline_election_wave')">自然选举周期</button>
+            <button class="danger" onclick="loadBilateral('us_tech_tariff_blitz')">美方选前芯片+关税突袭</button>
+            <button class="warn" onclick="loadBilateral('global_recession_crash')">全球衰退与美股暴跌</button>
+            <button class="secondary" style="background:#0f766e;" onclick="toggleBilateralBacktest()">🔎 2018–2025双边历史回放校验</button>
+            <button class="secondary" style="background:#be123c;" onclick="toggleStrictBlind()">🧪 零剧透连续32季真盲测</button>
+            <button class="secondary" style="background:#7c3aed;" onclick="toggleWalkforward100()">📈 100季滚动盲测+显著性检验</button>
+          </div>
+        </h3>
+        <div id="bi-bt-box" class="hidden" style="background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;"></div>
+        <div id="strict-blind-box" class="hidden" style="background:#0f172a;border:1px solid #be123c;border-radius:8px;padding:10px;margin-bottom:12px;"></div>
+        <div id="wf100-box" class="hidden" style="background:#0f172a;border:1px solid #7c3aed;border-radius:8px;padding:10px;margin-bottom:12px;"></div>
+        <div id="bilateral-summary" class="hint" style="margin-bottom:10px;">正在运行中美双脑闭环博弈...</div>
+        <div class="charts-grid" style="margin-bottom:12px;">
+          <div class="chart-box">
+            <h3>双脑对抗与休战涌现：美关税(红) / 中反制(橙) / 美交易(蓝) / 中开放(绿)</h3>
+            <svg id="chart-bi-act" viewBox="0 0 520 200"></svg>
+          </div>
+          <div class="chart-box">
+            <h3>共享全球物理池：矿产通胀痛感(紫) / 东亚紧张度(红) / 全球贸易需求(绿)</h3>
+            <svg id="chart-bi-pool" viewBox="0 0 520 200"></svg>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>季度</th>
+                <th>美国 ENTP (选期 / 关税 / 交易 / 痛感)</th>
+                <th>中国 ISTJ (反制 / 开放 / 缓冲垫)</th>
+                <th>全球池 (矿痛 / 美元紧 / 紧张)</th>
+                <th>涌现博弈态</th>
+              </tr>
+            </thead>
+            <tbody id="bi-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="usa-verify-box" class="section-card hidden" style="border-color:#2563eb;">
+        <h3>🇺🇸 美国（ENTP 规则重塑型创业狂）45 年纯客观硬数据校验（1981–2025 共 18 件抉择）</h3>
+        <div id="usa-verify-summary" class="hint" style="margin-bottom:10px;">正在加载美国 18 事件客观回测...</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>历史抉择 (1981–2025)</th>
+                <th>实际</th>
+                <th>大选潮汐 / ESI / 熔断</th>
+                <th>预测概率</th>
+                <th>判定</th>
+              </tr>
+            </thead>
+            <tbody id="usa-body"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="objective-box" class="section-card hidden">
@@ -768,6 +831,201 @@
             <td><span class="tag ${r.hit ? 'truce' : 'trauma'}">${r.hit ? 'HIT' : 'MISS'}</span></td>
           </tr>`).join('');
         objLoaded = true;
+      }
+    }
+
+    let usaLoaded = false;
+    async function toggleUsaVerify() {
+      const box = document.getElementById('usa-verify-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && !usaLoaded) {
+        const res = await fetch('/api/usa-verify');
+        const rep = await res.json();
+        const st0 = rep.stages[0], stLast = rep.stages[rep.stages.length - 1];
+        document.getElementById('usa-verify-summary').innerHTML =
+          `全吃美国真实 CPI/失业/联邦利率/净利息占财政比/标普回撤/大选日历：` +
+          `<b>去性格零假设</b> Brier=${st0.brier.toFixed(4)} (${(st0.accuracy*100).toFixed(1)}%) → ` +
+          `<b>ENTP 校准底座</b> Brier=<b style="color:#34d399">${stLast.brier.toFixed(4)}</b> ` +
+          `(${stLast.hits}/${stLast.count} = <b style="color:#34d399">${(stLast.accuracy*100).toFixed(1)}%</b>，4D RMSE=${stLast.rmse_4d.toFixed(4)})`;
+        document.getElementById('usa-body').innerHTML = rep.episode_scorecard.map(r => `
+          <tr>
+            <td><b>${r.episode_id} (${r.year})</b><div class="hint">${r.title}</div></td>
+            <td>${r.actual === 1 ? '1 (单边破规/关税)' : '0 (多边交易/救市)'}</td>
+            <td>×${r.m_cycle.toFixed(2)} / ESI:${r.esi.toFixed(2)} / 熔断:${r.hijack.toFixed(2)}</td>
+            <td><b>${r.pred_prob.toFixed(2)}</b></td>
+            <td><span class="tag ${r.hit ? 'truce' : 'trauma'}">${r.hit ? 'HIT' : 'MISS'}</span></td>
+          </tr>`).join('');
+        usaLoaded = true;
+      }
+    }
+
+    let bilateralLoaded = false;
+    async function toggleBilateral() {
+      const box = document.getElementById('bilateral-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && !bilateralLoaded) {
+        await loadBilateral('us_tech_tariff_blitz');
+        bilateralLoaded = true;
+      }
+    }
+
+    async function loadBilateral(scenario) {
+      document.getElementById('bilateral-summary').textContent = '正在运行中美双脑四池联动仿真...';
+      const res = await fetch('/api/bilateral', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario, num_quarters: 16 })
+      });
+      const data = await res.json();
+      const sm = data.summary, recs = data.records;
+      document.getElementById('bilateral-summary').innerHTML =
+        `<b>当前剧本:</b> ${scenario} ｜ 峰值矿产通胀痛感=<b>${sm.peak_minerals_pain.toFixed(2)}</b> ｜ ` +
+        `美均ESI=${sm.avg_us_esi.toFixed(2)} / 中均ESI=${sm.avg_cn_esi.toFixed(2)} ｜ ` +
+        `高烈度对抗期=<b>${sm.clash_quarters.length}季</b> ｜ <b style="color:#34d399">双脑自发休战期=${sm.truce_quarters.length}季</b> (${sm.truce_quarters.join(', ') || '无'})`;
+
+      const labels = recs.map(r => r.label);
+      drawChart('chart-bi-act', [
+        { color: '#f87171', values: recs.map(r => r.usa.action_4d.external_counterstrike) },
+        { color: '#fbbf24', values: recs.map(r => r.chn.action_4d.external_counterstrike) },
+        { color: '#38bdf8', values: recs.map(r => r.usa.action_4d.tactical_openness) },
+        { color: '#34d399', values: recs.map(r => r.chn.action_4d.tactical_openness) }
+      ], 0, 1, labels);
+
+      drawChart('chart-bi-pool', [
+        { color: '#a78bfa', values: recs.map(r => r.pools.critical_minerals_pain) },
+        { color: '#f87171', values: recs.map(r => r.pools.east_asia_tension) },
+        { color: '#34d399', values: recs.map(r => r.pools.global_trade_demand) }
+      ], 0, 1, labels);
+
+      document.getElementById('bi-body').innerHTML = recs.map(r => `
+        <tr>
+          <td><b>${r.label}</b><div class="hint">${r.event_note || ''}</div></td>
+          <td>选${r.usa.months_to_election}m / 税:${r.usa.action_4d.external_counterstrike.toFixed(2)} / 交易:${r.usa.action_4d.tactical_openness.toFixed(2)} / 痛:${r.usa.supply_blowback.toFixed(2)}</td>
+          <td>反:${r.chn.action_4d.external_counterstrike.toFixed(2)} / 开:${r.chn.action_4d.tactical_openness.toFixed(2)} / 缓:${r.chn.real_cushion.toFixed(2)}</td>
+          <td>矿:${r.pools.critical_minerals_pain.toFixed(2)} / 美紧:${r.pools.usd_liquidity_tightness.toFixed(2)} / 紧:${r.pools.east_asia_tension.toFixed(2)}</td>
+          <td><span class="tag ${r.regime.includes('休战') ? 'truce' : (r.regime.includes('对抗') ? 'trauma' : '')}">${r.regime}</span></td>
+        </tr>`).join('');
+    }
+
+    let biBtLoaded = false;
+    async function toggleBilateralBacktest() {
+      const box = document.getElementById('bi-bt-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && !biBtLoaded) {
+        box.innerHTML = '<div class="hint">正在运行 2018–2025 双边历史回放与误差加权校准...</div>';
+        const res = await fetch('/api/bilateral-backtest');
+        const r = await res.json();
+        const bf = r.before_calibration, af = r.after_calibration;
+        const adjRows = r.trait_adjustments.map(t =>
+          `<span class="tag" style="margin:2px;">${t.country}.${t.parameter}: ${t.before.toFixed(3)}→<b>${t.after.toFixed(3)}</b></span>`
+        ).join(' ');
+        const msRows = r.milestone_scorecard.map(m => `
+          <tr>
+            <td><b>${m.milestone_id}</b> ${m.is_oos ? '<span class="tag truce">2024-25 OOS盲测</span>' : '<span class="tag">训练</span>'}<div class="hint">${m.title}</div></td>
+            <td>美${m.us_actual}/中${m.cn_actual}</td>
+            <td>美<b>${m.us_prob.toFixed(2)}</b> / 中<b>${m.cn_prob.toFixed(2)}</b></td>
+            <td>${m.joint_brier.toFixed(3)}</td>
+            <td><span class="tag ${m.both_hit ? 'truce' : 'trauma'}">${m.both_hit ? 'BOTH HIT' : 'MISS'}</span></td>
+          </tr>`).join('');
+        box.innerHTML = `
+          <div style="font-size:0.82rem;margin-bottom:8px;">
+            <b>训练集 (2018–2023)</b>：联合 Brier ${bf.train.joint_brier.toFixed(4)} → <b style="color:#34d399">${af.train.joint_brier.toFixed(4)}</b> ｜
+            <b>严格样本外盲测 (2024–2025)</b>：联合 Brier ${bf.oos.joint_brier.toFixed(4)} → <b style="color:#34d399">${af.oos.joint_brier.toFixed(4)}</b> (双边同中 <b>${(af.oos.both_accuracy*100).toFixed(0)}%</b>)
+          </div>
+          <div style="margin-bottom:8px;">${adjRows}</div>
+          <div style="overflow-x:auto;"><table><thead><tr><th>双边里程碑</th><th>实际</th><th>预测(美/中)</th><th>联合Brier</th><th>判定</th></tr></thead><tbody>${msRows}</tbody></table></div>`;
+        biBtLoaded = true;
+      }
+    }
+
+    let strictLoaded = false;
+    async function toggleStrictBlind() {
+      const box = document.getElementById('strict-blind-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && !strictLoaded) {
+        box.innerHTML = '<div class="hint">正在跑 2018Q1–2025Q4 连续 32 季度零剧透 t-1→t 纯前瞻盲测...</div>';
+        const res = await fetch('/api/strict-blind-test');
+        const r = await res.json();
+        const a = r.all_31q, o = r.oos_2024_2025;
+        const rowsHtml = r.rows.map(m => `
+          <tr>
+            <td><b>${m.label}</b> ${m.is_oos ? '<span class="tag truce">OOS</span>' : ''}<div class="hint">${m.note}</div></td>
+            <td>${m.actual === 1 ? '1 (升级)' : '0 (平静/休战)'}</td>
+            <td><b>${m.p_model.toFixed(2)}</b></td>
+            <td>${m.p_null.toFixed(2)}</td>
+            <td><span class="tag ${m.hit ? 'truce' : 'trauma'}">${m.hit ? 'HIT' : (m.false_positive ? 'FP 假警报' : 'FN 漏报')}</span></td>
+          </tr>`).join('');
+        box.innerHTML = `
+          <div style="font-size:0.82rem;margin-bottom:8px;">
+            <b>连续 31 季零剧透 (2018Q2–2025Q4)</b>：本模型 Brier=<b style="color:#34d399">${a.brier_model.toFixed(4)}</b>（vs 去性格纯宏观 ${a.brier_null_macro.toFixed(4)} / 惯性基线 ${a.brier_persistence.toFixed(4)}），命中率 <b>${(a.accuracy*100).toFixed(1)}%</b>，平静期假警报率 FPR 仅 <b style="color:#34d399">${(a.false_positive_rate*100).toFixed(1)}%</b> ｜
+            <b>近年 OOS 8 季 (2024–2025)</b>：Brier=<b style="color:#34d399">${o.brier_model.toFixed(4)}</b> (vs 宏观零假设 ${o.brier_null_macro.toFixed(4)})
+          </div>
+          <div style="overflow-x:auto;max-height:360px;"><table><thead><tr><th>连续季度</th><th>实际</th><th>零剧透盲猜</th><th>去性格纯宏观</th><th>判定</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+        strictLoaded = true;
+      }
+    }
+
+    let wf100Loaded = false;
+    async function toggleWalkforward100() {
+      const box = document.getElementById('wf100-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && !wf100Loaded) {
+        box.innerHTML = '<div class="hint">正在运行 2001Q1–2025Q4 100季度扩展窗口贝叶斯滚动真盲测 + 2000次块自助法显著性检验...</div>';
+        const res = await fetch('/api/walkforward-100q');
+        const r = await res.json();
+        const w60 = r.walkforward_60q_2011_2025;
+        const w32 = r.walkforward_32q_2018_2025;
+        const sig60 = r.block_bootstrap_60q;
+        const sig32 = r.block_bootstrap_32q;
+        const order = [
+          ['m0_climatology', 'M0 历史基准率'],
+          ['m1_persistence', 'M1 惯性基线'],
+          ['m2_macro_only', 'M2 纯宏观(无性格)'],
+          ['m3_macro_realism', 'M3 宏观+现实主义'],
+          ['m4a_objective_persona', 'M4a 纯性格(零先验)'],
+          ['m5a_bayes_persona', 'M5a 纯性格(贝叶斯MAP)'],
+          ['m5b_bayes_full', 'M5b 性格+舵手双层(贝叶斯)'],
+        ];
+        const tblRows = order.map(([k, lbl]) => {
+          const a = w60[k], b = w32[k];
+          const cy = b.at_causal_youden ? `Rec ${(b.at_causal_youden.recall*100).toFixed(0)}% / FPR ${(b.at_causal_youden.fpr*100).toFixed(0)}%` : '-';
+          return `
+            <tr>
+              <td><b>${lbl}</b></td>
+              <td>${a.brier.toFixed(4)} (${a.bss >= 0 ? '+' : ''}${a.bss.toFixed(3)})</td>
+              <td>${a.roc_auc.toFixed(3)} / ${a.pr_auc.toFixed(3)}</td>
+              <td>${a.ece.toFixed(3)}</td>
+              <td><b>${b.brier.toFixed(4)}</b> (${b.bss >= 0 ? '+' : ''}${b.bss.toFixed(3)})</td>
+              <td><b>${b.roc_auc.toFixed(3)}</b> / ${b.pr_auc.toFixed(3)}</td>
+              <td class="hint">${cy}</td>
+            </tr>`;
+        }).join('');
+        box.innerHTML = `
+          <div style="font-size:0.82rem;margin-bottom:8px;">
+            <b>100季度扩充 (${r.panel_span}) · 严格零手工权重扩展窗口盲测 (${r.blind_span}, ${r.blind_walkforward_quarters}季)</b><br/>
+            块自助法显著性检验 (B=2000, Block=4Q)：
+            全 60 季 M5a vs 纯宏观 <b style="color:#34d399">p=${sig60.m5a_vs_macro_only.p_value_one_sided.toFixed(4)}</b> ｜
+            M5a vs 现实主义 <b style="color:#34d399">p=${sig60.m5a_vs_realism.p_value_one_sided.toFixed(4)}</b> ｜
+            近 32 季 M5b vs 纯宏观 <b style="color:#34d399">p=${sig32.m5b_vs_macro_only.p_value_one_sided.toFixed(4)}</b> ｜
+            第2章“舵手增量” (M5b vs M5a) <b style="color:#38bdf8">p=${sig32.m5b_vs_m5a_leader_lift.p_value_one_sided.toFixed(4)}</b>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>消融对比模型 (全员同套时间衰减L2求解器)</th>
+                  <th>60季 Brier (BSS)</th>
+                  <th>60季 ROC/PR-AUC</th>
+                  <th>60季 ECE</th>
+                  <th>32季 Brier (BSS)</th>
+                  <th>32季 ROC/PR-AUC</th>
+                  <th>32季因果阈值预警</th>
+                </tr>
+              </thead>
+              <tbody>${tblRows}</tbody>
+            </table>
+          </div>`;
+        wf100Loaded = true;
       }
     }
 
