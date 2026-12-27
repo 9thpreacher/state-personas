@@ -1,0 +1,15 @@
+# Protect unpublished book manuscript and internal workspace automation
+book/
+.agents/
+PROGRESS.md
+00-bible/outline.md
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.DS_Store
+simulator/output/
+*.png
