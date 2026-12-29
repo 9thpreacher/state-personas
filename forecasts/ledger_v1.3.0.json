@@ -1,0 +1,248 @@
+{
+  "locked_at_utc": "2026-12-29T09:19:23Z",
+  "canonical_sha256": "c505d5313cd8d1a62228c9c8237a0c0494ab413b2ced8072891e555288eaffda",
+  "schema_version": "1.3.0",
+  "model_release": "v1.3.0",
+  "training_span": "2001Q1-2026Q4 (104 quarters)",
+  "objective_resolution_criteria": "100% Third-Party Objective Resolution (Zero Subjective Coding): (1) `trade_war_tpu`: y=1 iff realized quarterly Joint Log-TPU = 0.5*ln(CN_MAINLAND_TPU) + 0.5*ln(US_TPU) exceeds its strictly causal trailing 12-quarter mean (sources: Davis-Liu-Sheng Mainland EPU/TPU & Caldara et al. JME TPU); (2) `geopolitical_security_gpr`: y=1 iff realized quarterly ln(GPRC_CHN) exceeds its strictly causal trailing 12-quarter mean (source: Caldara & Iacoviello AER Geopolitical Risk Index); (3) `economic_policy_epu`: y=1 iff realized quarterly ln(CN_MAINLAND_EPU) exceeds its strictly causal trailing 12-quarter mean.",
+  "monthly_213m_benchmark_proof": {
+    "monthly_jtpu": {
+      "oos_months": 213,
+      "brier_multi": 0.1625,
+      "brier_ar1": 0.167,
+      "roc_auc": 0.847,
+      "ece": 0.0585,
+      "p_vs_ar1_boot": 0.041
+    },
+    "monthly_gprc_chn": {
+      "oos_months": 213,
+      "brier_multi": 0.2173,
+      "brier_ar1": 0.2171,
+      "roc_auc": 0.6942,
+      "ece": 0.0138,
+      "p_vs_ar1_boot": 0.4975
+    },
+    "monthly_cn_epu": {
+      "oos_months": 213,
+      "brier_multi": 0.1865,
+      "brier_ar1": 0.1825,
+      "roc_auc": 0.8027,
+      "ece": 0.0969,
+      "p_vs_ar1_boot": 0.8265
+    }
+  },
+  "retrospective_audit_2026q2_q4": [
+    {
+      "quarter": "2026Q2",
+      "status": "HISTORICAL_RETROSPECTIVE",
+      "realized_gprc_chn": 1.412,
+      "realized_cn_tpu": 158.91,
+      "realized_us_tpu": 194.88,
+      "realized_cn_epu": 276.44,
+      "trade_tpu_oos_prob": 0.7866,
+      "trade_tpu_actual": 0,
+      "geo_gpr_oos_prob": 0.754,
+      "geo_gpr_actual": 1,
+      "econ_epu_oos_prob": 0.814,
+      "econ_epu_actual": 0
+    },
+    {
+      "quarter": "2026Q3",
+      "status": "HISTORICAL_RETROSPECTIVE",
+      "realized_gprc_chn": 1.1448,
+      "realized_cn_tpu": 228.53,
+      "realized_us_tpu": 221.88,
+      "realized_cn_epu": 287.61,
+      "trade_tpu_oos_prob": 0.2498,
+      "trade_tpu_actual": 0,
+      "geo_gpr_oos_prob": 0.7648,
+      "geo_gpr_actual": 1,
+      "econ_epu_oos_prob": 0.41,
+      "econ_epu_actual": 0
+    },
+    {
+      "quarter": "2026Q4",
+      "status": "HISTORICAL_RETROSPECTIVE",
+      "realized_gprc_chn": 0.9384,
+      "realized_cn_tpu": 336.82,
+      "realized_us_tpu": 233.42,
+      "realized_cn_epu": 330.67,
+      "trade_tpu_oos_prob": 0.2706,
+      "trade_tpu_actual": 1,
+      "geo_gpr_oos_prob": 0.6644,
+      "geo_gpr_actual": 0,
+      "econ_epu_oos_prob": 0.4377,
+      "econ_epu_actual": 1
+    }
+  ],
+  "locked_forecasts": [
+    {
+      "quarter": "2027Q1",
+      "horizon_quarters_ahead": 1,
+      "quarter_end_date": "2027-03-31",
+      "is_strictly_future_at_lock": true,
+      "us_months_to_election": 22.0,
+      "cn_months_to_cycle": 10.0,
+      "trade_war_tpu_prob": 0.6227,
+      "trade_war_tpu_ci80": [
+        0.4973,
+        0.7481
+      ],
+      "geo_security_gpr_prob": 0.39,
+      "geo_security_gpr_ci80": [
+        0.2966,
+        0.4834
+      ],
+      "econ_policy_epu_prob": 0.6533,
+      "econ_policy_epu_ci80": [
+        0.5544,
+        0.7521
+      ],
+      "realized_outcomes": {
+        "trade_war_tpu": null,
+        "geo_security_gpr": null,
+        "econ_policy_epu": null
+      }
+    },
+    {
+      "quarter": "2027Q2",
+      "horizon_quarters_ahead": 2,
+      "quarter_end_date": "2027-06-30",
+      "is_strictly_future_at_lock": true,
+      "us_months_to_election": 19.0,
+      "cn_months_to_cycle": 7.0,
+      "trade_war_tpu_prob": 0.5882,
+      "trade_war_tpu_ci80": [
+        0.4109,
+        0.7655
+      ],
+      "geo_security_gpr_prob": 0.4641,
+      "geo_security_gpr_ci80": [
+        0.3321,
+        0.5961
+      ],
+      "econ_policy_epu_prob": 0.6231,
+      "econ_policy_epu_ci80": [
+        0.4833,
+        0.7629
+      ],
+      "realized_outcomes": {
+        "trade_war_tpu": null,
+        "geo_security_gpr": null,
+        "econ_policy_epu": null
+      }
+    },
+    {
+      "quarter": "2027Q3",
+      "horizon_quarters_ahead": 3,
+      "quarter_end_date": "2027-09-30",
+      "is_strictly_future_at_lock": true,
+      "us_months_to_election": 16.0,
+      "cn_months_to_cycle": 4.0,
+      "trade_war_tpu_prob": 0.5648,
+      "trade_war_tpu_ci80": [
+        0.3476,
+        0.782
+      ],
+      "geo_security_gpr_prob": 0.5009,
+      "geo_security_gpr_ci80": [
+        0.3392,
+        0.6626
+      ],
+      "econ_policy_epu_prob": 0.6026,
+      "econ_policy_epu_ci80": [
+        0.4314,
+        0.7738
+      ],
+      "realized_outcomes": {
+        "trade_war_tpu": null,
+        "geo_security_gpr": null,
+        "econ_policy_epu": null
+      }
+    },
+    {
+      "quarter": "2027Q4",
+      "horizon_quarters_ahead": 4,
+      "quarter_end_date": "2027-12-31",
+      "is_strictly_future_at_lock": true,
+      "us_months_to_election": 13.0,
+      "cn_months_to_cycle": 1.0,
+      "trade_war_tpu_prob": 0.5489,
+      "trade_war_tpu_ci80": [
+        0.2981,
+        0.7997
+      ],
+      "geo_security_gpr_prob": 0.5259,
+      "geo_security_gpr_ci80": [
+        0.3392,
+        0.7126
+      ],
+      "econ_policy_epu_prob": 0.5887,
+      "econ_policy_epu_ci80": [
+        0.391,
+        0.7864
+      ],
+      "realized_outcomes": {
+        "trade_war_tpu": null,
+        "geo_security_gpr": null,
+        "econ_policy_epu": null
+      }
+    },
+    {
+      "quarter": "2028Q1",
+      "horizon_quarters_ahead": 5,
+      "quarter_end_date": "2028-03-31",
+      "is_strictly_future_at_lock": true,
+      "us_months_to_election": 10.0,
+      "cn_months_to_cycle": 58.0,
+      "trade_war_tpu_prob": 0.538,
+      "trade_war_tpu_ci80": [
+        0.2576,
+        0.8184
+      ],
+      "geo_security_gpr_prob": 0.5229,
+      "geo_security_gpr_ci80": [
+        0.3142,
+        0.7316
+      ],
+      "econ_policy_epu_prob": 0.5792,
+      "econ_policy_epu_ci80": [
+        0.3582,
+        0.8002
+      ],
+      "realized_outcomes": {
+        "trade_war_tpu": null,
+        "geo_security_gpr": null,
+        "econ_policy_epu": null
+      }
+    },
+    {
+      "quarter": "2028Q2",
+      "horizon_quarters_ahead": 6,
+      "quarter_end_date": "2028-06-30",
+      "is_strictly_future_at_lock": true,
+      "us_months_to_election": 7.0,
+      "cn_months_to_cycle": 55.0,
+      "trade_war_tpu_prob": 0.5707,
+      "trade_war_tpu_ci80": [
+        0.2635,
+        0.8779
+      ],
+      "geo_security_gpr_prob": 0.5344,
+      "geo_security_gpr_ci80": [
+        0.3057,
+        0.7631
+      ],
+      "econ_policy_epu_prob": 0.5727,
+      "econ_policy_epu_ci80": [
+        0.3306,
+        0.8148
+      ],
+      "realized_outcomes": {
+        "trade_war_tpu": null,
+        "geo_security_gpr": null,
+        "econ_policy_epu": null
+      }
+    }
+  ]
+}

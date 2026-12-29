@@ -1,0 +1,1055 @@
+{
+  "schema_version": "1.4.0",
+  "generated_at_utc": "2026-12-29T12:16:02Z",
+  "lab1_7nation_gpr": {
+    "nations": [
+      "CHN",
+      "USA",
+      "RUS",
+      "DEU",
+      "JPN",
+      "GBR",
+      "IND"
+    ],
+    "total_country_quarters": 714,
+    "walkforward": {
+      "oos_country_quarters": 476,
+      "oos_span": "2010Q1-2026Q4",
+      "metrics": {
+        "climatology": {
+          "quarters": 476,
+          "escalations": 261,
+          "quiet_quarters": 215,
+          "brier": 0.2578,
+          "bss": 0.0,
+          "log_loss": 0.7089,
+          "roc_auc": 0.4815,
+          "pr_auc": 0.5162,
+          "ece": 0.0929,
+          "at_050": {
+            "accuracy": 0.4286,
+            "recall": 0.046,
+            "fpr": 0.107,
+            "precision": 0.3429,
+            "f1": 0.0811
+          }
+        },
+        "m0_ar1": {
+          "quarters": 476,
+          "escalations": 261,
+          "quiet_quarters": 215,
+          "brier": 0.2285,
+          "bss": 0.1138,
+          "log_loss": 0.6481,
+          "roc_auc": 0.6752,
+          "pr_auc": 0.7312,
+          "ece": 0.0603,
+          "at_050": {
+            "accuracy": 0.6303,
+            "recall": 0.6552,
+            "fpr": 0.4,
+            "precision": 0.6654,
+            "f1": 0.6602
+          }
+        },
+        "m1_macro": {
+          "quarters": 476,
+          "escalations": 261,
+          "quiet_quarters": 215,
+          "brier": 0.235,
+          "bss": 0.0883,
+          "log_loss": 0.6623,
+          "roc_auc": 0.6551,
+          "pr_auc": 0.7056,
+          "ece": 0.0588,
+          "at_050": {
+            "accuracy": 0.6134,
+            "recall": 0.6092,
+            "fpr": 0.3814,
+            "precision": 0.6598,
+            "f1": 0.6335
+          }
+        },
+        "m2_rivals": {
+          "quarters": 476,
+          "escalations": 261,
+          "quiet_quarters": 215,
+          "brier": 0.2356,
+          "bss": 0.086,
+          "log_loss": 0.6633,
+          "roc_auc": 0.6542,
+          "pr_auc": 0.7035,
+          "ece": 0.0631,
+          "at_050": {
+            "accuracy": 0.6092,
+            "recall": 0.6054,
+            "fpr": 0.386,
+            "precision": 0.6556,
+            "f1": 0.6295
+          }
+        },
+        "m3_persona_only": {
+          "quarters": 476,
+          "escalations": 261,
+          "quiet_quarters": 215,
+          "brier": 0.2354,
+          "bss": 0.087,
+          "log_loss": 0.6629,
+          "roc_auc": 0.6525,
+          "pr_auc": 0.6991,
+          "ece": 0.0648,
+          "at_050": {
+            "accuracy": 0.6155,
+            "recall": 0.6092,
+            "fpr": 0.3767,
+            "precision": 0.6625,
+            "f1": 0.6347
+          }
+        },
+        "m4_full": {
+          "quarters": 476,
+          "escalations": 261,
+          "quiet_quarters": 215,
+          "brier": 0.2357,
+          "bss": 0.0857,
+          "log_loss": 0.6635,
+          "roc_auc": 0.6515,
+          "pr_auc": 0.6986,
+          "ece": 0.0608,
+          "at_050": {
+            "accuracy": 0.6113,
+            "recall": 0.6054,
+            "fpr": 0.3814,
+            "precision": 0.6583,
+            "f1": 0.6307
+          }
+        }
+      },
+      "sig_m4_vs_m2_rivals_boot": {
+        "brier_gain": -0.0001,
+        "ci_95_low": -0.0008,
+        "ci_95_high": 0.0006,
+        "p_value_one_sided": 0.6373,
+        "significant_p05": false,
+        "significant_p10": false
+      },
+      "sig_m3_vs_m1_macro_boot": {
+        "brier_gain": -0.0003,
+        "ci_95_low": -0.0019,
+        "ci_95_high": 0.001,
+        "p_value_one_sided": 0.7053,
+        "significant_p05": false,
+        "significant_p10": false
+      },
+      "sig_m4_vs_m2_rivals_dm": {
+        "dm_stat": -0.206,
+        "p_value_one_sided": 0.5817
+      },
+      "sig_m3_vs_m2_rivals_dm": {
+        "dm_stat": 0.422,
+        "p_value_one_sided": 0.3365
+      }
+    },
+    "loco_cv": {
+      "total_loco_country_quarters": 714,
+      "macro_only": {
+        "quarters": 714,
+        "escalations": 354,
+        "quiet_quarters": 360,
+        "brier": 0.2118,
+        "bss": 0.153,
+        "log_loss": 0.6118,
+        "roc_auc": 0.725,
+        "pr_auc": 0.7304,
+        "ece": 0.0111,
+        "at_050": {
+          "accuracy": 0.6751,
+          "recall": 0.678,
+          "fpr": 0.3278,
+          "precision": 0.6704,
+          "f1": 0.6742
+        }
+      },
+      "rival_theories": {
+        "quarters": 714,
+        "escalations": 354,
+        "quiet_quarters": 360,
+        "brier": 0.2131,
+        "bss": 0.1482,
+        "log_loss": 0.6141,
+        "roc_auc": 0.7224,
+        "pr_auc": 0.7282,
+        "ece": 0.0207,
+        "at_050": {
+          "accuracy": 0.6625,
+          "recall": 0.6582,
+          "fpr": 0.3333,
+          "precision": 0.6601,
+          "f1": 0.6591
+        }
+      },
+      "national_personality": {
+        "quarters": 714,
+        "escalations": 354,
+        "quiet_quarters": 360,
+        "brier": 0.2127,
+        "bss": 0.1495,
+        "log_loss": 0.6135,
+        "roc_auc": 0.7217,
+        "pr_auc": 0.7256,
+        "ece": 0.0108,
+        "at_050": {
+          "accuracy": 0.6653,
+          "recall": 0.6582,
+          "fpr": 0.3278,
+          "precision": 0.6638,
+          "f1": 0.661
+        }
+      },
+      "persona_vs_rivals_dm": {
+        "dm_stat": 0.163,
+        "p_value_one_sided": 0.4351
+      },
+      "persona_vs_macro_dm": {
+        "dm_stat": -0.869,
+        "p_value_one_sided": 0.8075
+      },
+      "per_country": {
+        "CHN": {
+          "n_quarters": 102,
+          "brier_macro": 0.2231,
+          "brier_rivals": 0.2227,
+          "brier_persona": 0.2229,
+          "persona_vs_rivals_gain": -0.0002,
+          "persona_vs_macro_gain": 0.0002
+        },
+        "USA": {
+          "n_quarters": 102,
+          "brier_macro": 0.2017,
+          "brier_rivals": 0.2079,
+          "brier_persona": 0.2007,
+          "persona_vs_rivals_gain": 0.0072,
+          "persona_vs_macro_gain": 0.001
+        },
+        "RUS": {
+          "n_quarters": 102,
+          "brier_macro": 0.212,
+          "brier_rivals": 0.2125,
+          "brier_persona": 0.2134,
+          "persona_vs_rivals_gain": -0.0009,
+          "persona_vs_macro_gain": -0.0014
+        },
+        "DEU": {
+          "n_quarters": 102,
+          "brier_macro": 0.2174,
+          "brier_rivals": 0.219,
+          "brier_persona": 0.2181,
+          "persona_vs_rivals_gain": 0.0009,
+          "persona_vs_macro_gain": -0.0008
+        },
+        "JPN": {
+          "n_quarters": 102,
+          "brier_macro": 0.195,
+          "brier_rivals": 0.196,
+          "brier_persona": 0.1957,
+          "persona_vs_rivals_gain": 0.0002,
+          "persona_vs_macro_gain": -0.0007
+        },
+        "GBR": {
+          "n_quarters": 102,
+          "brier_macro": 0.214,
+          "brier_rivals": 0.2154,
+          "brier_persona": 0.2161,
+          "persona_vs_rivals_gain": -0.0007,
+          "persona_vs_macro_gain": -0.0021
+        },
+        "IND": {
+          "n_quarters": 102,
+          "brier_macro": 0.2197,
+          "brier_rivals": 0.2179,
+          "brier_persona": 0.222,
+          "persona_vs_rivals_gain": -0.0042,
+          "persona_vs_macro_gain": -0.0024
+        }
+      }
+    },
+    "permutation_placebo": {
+      "n_permutations": 200,
+      "obs_brier_m4": 0.2357,
+      "perm_mean_brier_m4": 0.2359,
+      "perm_p_value_m4": 0.199,
+      "obs_brier_m3": 0.2354,
+      "perm_mean_brier_m3": 0.2356,
+      "perm_p_value_m3": 0.2139,
+      "actual_cards_beat_random_p05": false
+    },
+    "trait_fe_diagnostics": {
+      "z_lag1": {
+        "coef": 0.1207,
+        "hac_se": 0.0202,
+        "t_stat": 5.965,
+        "p_two_sided": 0.0,
+        "significant_p05": true
+      },
+      "ext_shock_main": {
+        "coef": -0.2019,
+        "hac_se": 0.1725,
+        "t_stat": -1.171,
+        "p_two_sided": 0.2417,
+        "significant_p05": false
+      },
+      "dom_stress_main": {
+        "coef": 0.2713,
+        "hac_se": 0.1453,
+        "t_stat": 1.867,
+        "p_two_sided": 0.0619,
+        "significant_p05": false
+      },
+      "pre_election_main": {
+        "coef": -0.0094,
+        "hac_se": 0.0465,
+        "t_stat": -0.202,
+        "p_two_sided": 0.8402,
+        "significant_p05": false
+      },
+      "N_x_ThreatShock": {
+        "coef": 0.2823,
+        "hac_se": 0.1283,
+        "t_stat": 2.201,
+        "p_two_sided": 0.0277,
+        "significant_p05": true
+      },
+      "(1-A)_x_ThreatShock": {
+        "coef": 0.1961,
+        "hac_se": 0.0775,
+        "t_stat": 2.53,
+        "p_two_sided": 0.0114,
+        "significant_p05": true
+      },
+      "O_x_DomStress": {
+        "coef": -0.2214,
+        "hac_se": 0.0818,
+        "t_stat": -2.705,
+        "p_two_sided": 0.0068,
+        "significant_p05": true
+      },
+      "C_x_DomStress": {
+        "coef": -0.0021,
+        "hac_se": 0.0784,
+        "t_stat": -0.026,
+        "p_two_sided": 0.9791,
+        "significant_p05": false
+      },
+      "E_x_ThreatShock": {
+        "coef": -0.2162,
+        "hac_se": 0.099,
+        "t_stat": -2.185,
+        "p_two_sided": 0.0289,
+        "significant_p05": true
+      },
+      "alpha_x_PreElection": {
+        "coef": -0.0047,
+        "hac_se": 0.0423,
+        "t_stat": -0.112,
+        "p_two_sided": 0.9107,
+        "significant_p05": false
+      }
+    },
+    "trait_fe_controlled_for_rivals": {
+      "z_lag1": {
+        "coef": 0.1204,
+        "hac_se": 0.0199,
+        "t_stat": 6.043,
+        "p_two_sided": 0.0,
+        "significant_p05": true
+      },
+      "ext_shock_main": {
+        "coef": 0.3266,
+        "hac_se": 0.3069,
+        "t_stat": 1.064,
+        "p_two_sided": 0.2871,
+        "significant_p05": false
+      },
+      "dom_stress_main": {
+        "coef": 0.1713,
+        "hac_se": 0.1565,
+        "t_stat": 1.095,
+        "p_two_sided": 0.2737,
+        "significant_p05": false
+      },
+      "pre_election_main": {
+        "coef": -0.0103,
+        "hac_se": 0.0461,
+        "t_stat": -0.223,
+        "p_two_sided": 0.8236,
+        "significant_p05": false
+      },
+      "RIVAL_SelectorateW_x_Threat": {
+        "coef": -0.1723,
+        "hac_se": 0.0833,
+        "t_stat": -2.068,
+        "p_two_sided": 0.0386,
+        "significant_p05": true
+      },
+      "RIVAL_SelectorateW_x_DomStress": {
+        "coef": -0.1132,
+        "hac_se": 0.1118,
+        "t_stat": -1.012,
+        "p_two_sided": 0.3114,
+        "significant_p05": false
+      },
+      "RIVAL_GDPShare_x_Threat": {
+        "coef": 0.0585,
+        "hac_se": 0.052,
+        "t_stat": 1.126,
+        "p_two_sided": 0.2603,
+        "significant_p05": false
+      },
+      "RIVAL_NuclearUNSC_x_Threat": {
+        "coef": -0.1627,
+        "hac_se": 0.1375,
+        "t_stat": -1.183,
+        "p_two_sided": 0.2368,
+        "significant_p05": false
+      },
+      "N_x_ThreatShock": {
+        "coef": -0.0511,
+        "hac_se": 0.2339,
+        "t_stat": -0.218,
+        "p_two_sided": 0.8271,
+        "significant_p05": false
+      },
+      "(1-A)_x_ThreatShock": {
+        "coef": 0.3812,
+        "hac_se": 0.2602,
+        "t_stat": 1.465,
+        "p_two_sided": 0.1428,
+        "significant_p05": false
+      },
+      "O_x_DomStress": {
+        "coef": -0.0932,
+        "hac_se": 0.1339,
+        "t_stat": -0.696,
+        "p_two_sided": 0.4862,
+        "significant_p05": false
+      },
+      "C_x_DomStress": {
+        "coef": 0.0761,
+        "hac_se": 0.0998,
+        "t_stat": 0.763,
+        "p_two_sided": 0.4457,
+        "significant_p05": false
+      },
+      "E_x_ThreatShock": {
+        "coef": -0.3461,
+        "hac_se": 0.185,
+        "t_stat": -1.87,
+        "p_two_sided": 0.0614,
+        "significant_p05": false
+      },
+      "alpha_x_PreElection": {
+        "coef": -0.0029,
+        "hac_se": 0.0421,
+        "t_stat": -0.068,
+        "p_two_sided": 0.9457,
+        "significant_p05": false
+      }
+    },
+    "significant_trait_interactions_p05": [
+      "N_x_ThreatShock",
+      "(1-A)_x_ThreatShock",
+      "O_x_DomStress",
+      "E_x_ThreatShock"
+    ],
+    "significant_after_controlling_rivals_p05": [],
+    "personality_adds_over_rivals_wf": false,
+    "personality_beats_rivals_loco": true
+  },
+  "lab2_8nation_wui": {
+    "nations": [
+      "CHN",
+      "USA",
+      "RUS",
+      "DEU",
+      "JPN",
+      "GBR",
+      "IND",
+      "SGP"
+    ],
+    "total_country_quarters": 808,
+    "walkforward": {
+      "oos_country_quarters": 536,
+      "oos_span": "2010Q1-2026Q3",
+      "metrics": {
+        "climatology": {
+          "quarters": 536,
+          "escalations": 316,
+          "quiet_quarters": 220,
+          "brier": 0.2446,
+          "bss": 0.0,
+          "log_loss": 0.6823,
+          "roc_auc": 0.4663,
+          "pr_auc": 0.5661,
+          "ece": 0.0447,
+          "at_050": {
+            "accuracy": 0.5896,
+            "recall": 1.0,
+            "fpr": 1.0,
+            "precision": 0.5896,
+            "f1": 0.7418
+          }
+        },
+        "m0_ar1": {
+          "quarters": 536,
+          "escalations": 316,
+          "quiet_quarters": 220,
+          "brier": 0.2147,
+          "bss": 0.1223,
+          "log_loss": 0.6196,
+          "roc_auc": 0.7045,
+          "pr_auc": 0.7669,
+          "ece": 0.0325,
+          "at_050": {
+            "accuracy": 0.6754,
+            "recall": 0.7658,
+            "fpr": 0.4545,
+            "precision": 0.7076,
+            "f1": 0.7356
+          }
+        },
+        "m1_macro": {
+          "quarters": 536,
+          "escalations": 316,
+          "quiet_quarters": 220,
+          "brier": 0.2167,
+          "bss": 0.114,
+          "log_loss": 0.6243,
+          "roc_auc": 0.697,
+          "pr_auc": 0.7421,
+          "ece": 0.0405,
+          "at_050": {
+            "accuracy": 0.6623,
+            "recall": 0.7627,
+            "fpr": 0.4818,
+            "precision": 0.6945,
+            "f1": 0.727
+          }
+        },
+        "m2_rivals": {
+          "quarters": 536,
+          "escalations": 316,
+          "quiet_quarters": 220,
+          "brier": 0.2176,
+          "bss": 0.1105,
+          "log_loss": 0.6262,
+          "roc_auc": 0.6935,
+          "pr_auc": 0.7361,
+          "ece": 0.0414,
+          "at_050": {
+            "accuracy": 0.6604,
+            "recall": 0.7595,
+            "fpr": 0.4818,
+            "precision": 0.6936,
+            "f1": 0.7251
+          }
+        },
+        "m3_persona_only": {
+          "quarters": 536,
+          "escalations": 316,
+          "quiet_quarters": 220,
+          "brier": 0.2173,
+          "bss": 0.1114,
+          "log_loss": 0.6258,
+          "roc_auc": 0.6942,
+          "pr_auc": 0.7365,
+          "ece": 0.054,
+          "at_050": {
+            "accuracy": 0.6567,
+            "recall": 0.7658,
+            "fpr": 0.5,
+            "precision": 0.6875,
+            "f1": 0.7246
+          }
+        },
+        "m4_full": {
+          "quarters": 536,
+          "escalations": 316,
+          "quiet_quarters": 220,
+          "brier": 0.2178,
+          "bss": 0.1096,
+          "log_loss": 0.6267,
+          "roc_auc": 0.6925,
+          "pr_auc": 0.7326,
+          "ece": 0.0437,
+          "at_050": {
+            "accuracy": 0.6549,
+            "recall": 0.7563,
+            "fpr": 0.4909,
+            "precision": 0.6888,
+            "f1": 0.721
+          }
+        }
+      },
+      "sig_m4_vs_m2_rivals_boot": {
+        "brier_gain": -0.0002,
+        "ci_95_low": -0.001,
+        "ci_95_high": 0.0006,
+        "p_value_one_sided": 0.702,
+        "significant_p05": false,
+        "significant_p10": false
+      },
+      "sig_m3_vs_m1_macro_boot": {
+        "brier_gain": -0.0006,
+        "ci_95_low": -0.0019,
+        "ci_95_high": 0.0004,
+        "p_value_one_sided": 0.892,
+        "significant_p05": false,
+        "significant_p10": false
+      },
+      "sig_m4_vs_m2_rivals_dm": {
+        "dm_stat": -0.526,
+        "p_value_one_sided": 0.7006
+      },
+      "sig_m3_vs_m2_rivals_dm": {
+        "dm_stat": 0.289,
+        "p_value_one_sided": 0.3862
+      }
+    },
+    "loco_cv": {
+      "total_loco_country_quarters": 808,
+      "macro_only": {
+        "quarters": 808,
+        "escalations": 458,
+        "quiet_quarters": 350,
+        "brier": 0.2212,
+        "bss": 0.1008,
+        "log_loss": 0.6338,
+        "roc_auc": 0.6816,
+        "pr_auc": 0.718,
+        "ece": 0.0273,
+        "at_050": {
+          "accuracy": 0.6535,
+          "recall": 0.7118,
+          "fpr": 0.4229,
+          "precision": 0.6878,
+          "f1": 0.6996
+        }
+      },
+      "rival_theories": {
+        "quarters": 808,
+        "escalations": 458,
+        "quiet_quarters": 350,
+        "brier": 0.2265,
+        "bss": 0.0795,
+        "log_loss": 0.6453,
+        "roc_auc": 0.6629,
+        "pr_auc": 0.7007,
+        "ece": 0.0214,
+        "at_050": {
+          "accuracy": 0.6423,
+          "recall": 0.6921,
+          "fpr": 0.4229,
+          "precision": 0.6817,
+          "f1": 0.6869
+        }
+      },
+      "national_personality": {
+        "quarters": 808,
+        "escalations": 458,
+        "quiet_quarters": 350,
+        "brier": 0.2287,
+        "bss": 0.0704,
+        "log_loss": 0.651,
+        "roc_auc": 0.6619,
+        "pr_auc": 0.7121,
+        "ece": 0.0455,
+        "at_050": {
+          "accuracy": 0.6287,
+          "recall": 0.6812,
+          "fpr": 0.44,
+          "precision": 0.6695,
+          "f1": 0.6753
+        }
+      },
+      "persona_vs_rivals_dm": {
+        "dm_stat": -0.839,
+        "p_value_one_sided": 0.7993
+      },
+      "persona_vs_macro_dm": {
+        "dm_stat": -3.042,
+        "p_value_one_sided": 0.9988
+      },
+      "per_country": {
+        "CHN": {
+          "n_quarters": 101,
+          "brier_macro": 0.2195,
+          "brier_rivals": 0.2204,
+          "brier_persona": 0.2217,
+          "persona_vs_rivals_gain": -0.0013,
+          "persona_vs_macro_gain": -0.0022
+        },
+        "USA": {
+          "n_quarters": 101,
+          "brier_macro": 0.1976,
+          "brier_rivals": 0.2172,
+          "brier_persona": 0.1981,
+          "persona_vs_rivals_gain": 0.0191,
+          "persona_vs_macro_gain": -0.0004
+        },
+        "RUS": {
+          "n_quarters": 101,
+          "brier_macro": 0.2428,
+          "brier_rivals": 0.253,
+          "brier_persona": 0.2851,
+          "persona_vs_rivals_gain": -0.0322,
+          "persona_vs_macro_gain": -0.0423
+        },
+        "DEU": {
+          "n_quarters": 101,
+          "brier_macro": 0.2005,
+          "brier_rivals": 0.2043,
+          "brier_persona": 0.2003,
+          "persona_vs_rivals_gain": 0.004,
+          "persona_vs_macro_gain": 0.0002
+        },
+        "JPN": {
+          "n_quarters": 101,
+          "brier_macro": 0.2473,
+          "brier_rivals": 0.2498,
+          "brier_persona": 0.2519,
+          "persona_vs_rivals_gain": -0.0021,
+          "persona_vs_macro_gain": -0.0046
+        },
+        "GBR": {
+          "n_quarters": 101,
+          "brier_macro": 0.2084,
+          "brier_rivals": 0.2114,
+          "brier_persona": 0.2112,
+          "persona_vs_rivals_gain": 0.0002,
+          "persona_vs_macro_gain": -0.0028
+        },
+        "IND": {
+          "n_quarters": 101,
+          "brier_macro": 0.2461,
+          "brier_rivals": 0.2477,
+          "brier_persona": 0.2483,
+          "persona_vs_rivals_gain": -0.0006,
+          "persona_vs_macro_gain": -0.0023
+        },
+        "SGP": {
+          "n_quarters": 101,
+          "brier_macro": 0.2074,
+          "brier_rivals": 0.2079,
+          "brier_persona": 0.2129,
+          "persona_vs_rivals_gain": -0.005,
+          "persona_vs_macro_gain": -0.0056
+        }
+      }
+    },
+    "permutation_placebo": {
+      "n_permutations": 200,
+      "obs_brier_m4": 0.2178,
+      "perm_mean_brier_m4": 0.2175,
+      "perm_p_value_m4": 0.7114,
+      "obs_brier_m3": 0.2173,
+      "perm_mean_brier_m3": 0.2175,
+      "perm_p_value_m3": 0.3881,
+      "actual_cards_beat_random_p05": false
+    },
+    "trait_fe_diagnostics": {
+      "z_lag1": {
+        "coef": 0.3248,
+        "hac_se": 0.0406,
+        "t_stat": 8.002,
+        "p_two_sided": 0.0,
+        "significant_p05": true
+      },
+      "ext_shock_main": {
+        "coef": 1.0469,
+        "hac_se": 0.353,
+        "t_stat": 2.966,
+        "p_two_sided": 0.003,
+        "significant_p05": true
+      },
+      "dom_stress_main": {
+        "coef": -0.2005,
+        "hac_se": 0.2068,
+        "t_stat": -0.969,
+        "p_two_sided": 0.3324,
+        "significant_p05": false
+      },
+      "pre_election_main": {
+        "coef": 0.0207,
+        "hac_se": 0.0847,
+        "t_stat": 0.245,
+        "p_two_sided": 0.8066,
+        "significant_p05": false
+      },
+      "N_x_ThreatShock": {
+        "coef": -0.5692,
+        "hac_se": 0.2601,
+        "t_stat": -2.188,
+        "p_two_sided": 0.0287,
+        "significant_p05": true
+      },
+      "(1-A)_x_ThreatShock": {
+        "coef": 0.1844,
+        "hac_se": 0.147,
+        "t_stat": 1.254,
+        "p_two_sided": 0.2098,
+        "significant_p05": false
+      },
+      "O_x_DomStress": {
+        "coef": 0.1242,
+        "hac_se": 0.1308,
+        "t_stat": 0.95,
+        "p_two_sided": 0.3423,
+        "significant_p05": false
+      },
+      "C_x_DomStress": {
+        "coef": -0.0089,
+        "hac_se": 0.1464,
+        "t_stat": -0.061,
+        "p_two_sided": 0.9517,
+        "significant_p05": false
+      },
+      "E_x_ThreatShock": {
+        "coef": -0.4712,
+        "hac_se": 0.1938,
+        "t_stat": -2.432,
+        "p_two_sided": 0.015,
+        "significant_p05": true
+      },
+      "alpha_x_PreElection": {
+        "coef": -0.0329,
+        "hac_se": 0.0881,
+        "t_stat": -0.373,
+        "p_two_sided": 0.7088,
+        "significant_p05": false
+      }
+    },
+    "trait_fe_controlled_for_rivals": {
+      "z_lag1": {
+        "coef": 0.319,
+        "hac_se": 0.041,
+        "t_stat": 7.779,
+        "p_two_sided": 0.0,
+        "significant_p05": true
+      },
+      "ext_shock_main": {
+        "coef": 1.6746,
+        "hac_se": 0.5461,
+        "t_stat": 3.066,
+        "p_two_sided": 0.0022,
+        "significant_p05": true
+      },
+      "dom_stress_main": {
+        "coef": -0.1804,
+        "hac_se": 0.2649,
+        "t_stat": -0.681,
+        "p_two_sided": 0.4959,
+        "significant_p05": false
+      },
+      "pre_election_main": {
+        "coef": 0.0136,
+        "hac_se": 0.0841,
+        "t_stat": 0.161,
+        "p_two_sided": 0.8719,
+        "significant_p05": false
+      },
+      "RIVAL_SelectorateW_x_Threat": {
+        "coef": -0.3152,
+        "hac_se": 0.1638,
+        "t_stat": -1.924,
+        "p_two_sided": 0.0543,
+        "significant_p05": false
+      },
+      "RIVAL_SelectorateW_x_DomStress": {
+        "coef": 0.0608,
+        "hac_se": 0.2211,
+        "t_stat": 0.275,
+        "p_two_sided": 0.7835,
+        "significant_p05": false
+      },
+      "RIVAL_GDPShare_x_Threat": {
+        "coef": 0.0159,
+        "hac_se": 0.0693,
+        "t_stat": 0.23,
+        "p_two_sided": 0.8182,
+        "significant_p05": false
+      },
+      "RIVAL_NuclearUNSC_x_Threat": {
+        "coef": 0.1331,
+        "hac_se": 0.127,
+        "t_stat": 1.048,
+        "p_two_sided": 0.2944,
+        "significant_p05": false
+      },
+      "N_x_ThreatShock": {
+        "coef": -0.7398,
+        "hac_se": 0.3484,
+        "t_stat": -2.124,
+        "p_two_sided": 0.0337,
+        "significant_p05": true
+      },
+      "(1-A)_x_ThreatShock": {
+        "coef": -0.3317,
+        "hac_se": 0.3197,
+        "t_stat": -1.038,
+        "p_two_sided": 0.2994,
+        "significant_p05": false
+      },
+      "O_x_DomStress": {
+        "coef": 0.0702,
+        "hac_se": 0.26,
+        "t_stat": 0.27,
+        "p_two_sided": 0.7873,
+        "significant_p05": false
+      },
+      "C_x_DomStress": {
+        "coef": -0.0347,
+        "hac_se": 0.2051,
+        "t_stat": -0.169,
+        "p_two_sided": 0.8655,
+        "significant_p05": false
+      },
+      "E_x_ThreatShock": {
+        "coef": -0.2546,
+        "hac_se": 0.2739,
+        "t_stat": -0.93,
+        "p_two_sided": 0.3526,
+        "significant_p05": false
+      },
+      "alpha_x_PreElection": {
+        "coef": -0.0281,
+        "hac_se": 0.0883,
+        "t_stat": -0.318,
+        "p_two_sided": 0.7507,
+        "significant_p05": false
+      }
+    },
+    "significant_trait_interactions_p05": [
+      "N_x_ThreatShock",
+      "E_x_ThreatShock"
+    ],
+    "significant_after_controlling_rivals_p05": [
+      "N_x_ThreatShock"
+    ],
+    "personality_adds_over_rivals_wf": false,
+    "personality_beats_rivals_loco": false
+  },
+  "live_8nation_2027q1_monitor": [
+    {
+      "iso": "CHN",
+      "name_zh": "中国",
+      "mbti": "ISTJ",
+      "ocean_summary": "O=0.42 C=0.88 E=0.48 A=0.45 N=0.72 α=0.35",
+      "latest_gprc": 0.9384,
+      "latest_wui": 0.208,
+      "latest_cpi_yoy": 0.02,
+      "months_to_election_2027q1": 9.0,
+      "p_2027q1_gpr_rivals": 0.3575,
+      "p_2027q1_gpr_surge": 0.3608,
+      "p_2027q1_wui_rivals": 0.645,
+      "p_2027q1_wui_surge": 0.6436
+    },
+    {
+      "iso": "USA",
+      "name_zh": "美国",
+      "mbti": "ENTP",
+      "ocean_summary": "O=0.86 C=0.56 E=0.9 A=0.36 N=0.58 α=0.72",
+      "latest_gprc": 3.484,
+      "latest_wui": 1.2322,
+      "latest_cpi_yoy": 3.62,
+      "months_to_election_2027q1": 22.0,
+      "p_2027q1_gpr_rivals": 0.4153,
+      "p_2027q1_gpr_surge": 0.4282,
+      "p_2027q1_wui_rivals": 0.6503,
+      "p_2027q1_wui_surge": 0.6502
+    },
+    {
+      "iso": "RUS",
+      "name_zh": "俄罗斯",
+      "mbti": "ISTP",
+      "ocean_summary": "O=0.34 C=0.5 E=0.62 A=0.18 N=0.85 α=0.28",
+      "latest_gprc": 1.5891,
+      "latest_wui": 0.4219,
+      "latest_cpi_yoy": 11.55,
+      "months_to_election_2027q1": 38.0,
+      "p_2027q1_gpr_rivals": 0.4207,
+      "p_2027q1_gpr_surge": 0.4194,
+      "p_2027q1_wui_rivals": 0.7376,
+      "p_2027q1_wui_surge": 0.7326
+    },
+    {
+      "iso": "DEU",
+      "name_zh": "德国",
+      "mbti": "ISFJ",
+      "ocean_summary": "O=0.46 C=0.92 E=0.44 A=0.68 N=0.66 α=0.3",
+      "latest_gprc": 0.5372,
+      "latest_wui": 0.3918,
+      "latest_cpi_yoy": 2.26,
+      "months_to_election_2027q1": 32.0,
+      "p_2027q1_gpr_rivals": 0.3198,
+      "p_2027q1_gpr_surge": 0.3197,
+      "p_2027q1_wui_rivals": 0.6341,
+      "p_2027q1_wui_surge": 0.6325
+    },
+    {
+      "iso": "JPN",
+      "name_zh": "日本",
+      "mbti": "ISFJ",
+      "ocean_summary": "O=0.38 C=0.94 E=0.36 A=0.8 N=0.79 α=0.25",
+      "latest_gprc": 0.2225,
+      "latest_wui": 0.4587,
+      "latest_cpi_yoy": -0.73,
+      "months_to_election_2027q1": 21.0,
+      "p_2027q1_gpr_rivals": 0.3707,
+      "p_2027q1_gpr_surge": 0.3685,
+      "p_2027q1_wui_rivals": 0.7054,
+      "p_2027q1_wui_surge": 0.7013
+    },
+    {
+      "iso": "GBR",
+      "name_zh": "英国",
+      "mbti": "INTJ",
+      "ocean_summary": "O=0.72 C=0.74 E=0.58 A=0.42 N=0.48 α=0.45",
+      "latest_gprc": 1.3949,
+      "latest_wui": 0.9029,
+      "latest_cpi_yoy": 3.67,
+      "months_to_election_2027q1": 30.0,
+      "p_2027q1_gpr_rivals": 0.3529,
+      "p_2027q1_gpr_surge": 0.3539,
+      "p_2027q1_wui_rivals": 0.7381,
+      "p_2027q1_wui_surge": 0.7403
+    },
+    {
+      "iso": "IND",
+      "name_zh": "印度",
+      "mbti": "ESFP",
+      "ocean_summary": "O=0.65 C=0.35 E=0.85 A=0.44 N=0.52 α=0.55",
+      "latest_gprc": 0.2244,
+      "latest_wui": 0.4436,
+      "latest_cpi_yoy": 2.88,
+      "months_to_election_2027q1": 28.0,
+      "p_2027q1_gpr_rivals": 0.3203,
+      "p_2027q1_gpr_surge": 0.3241,
+      "p_2027q1_wui_rivals": 0.7077,
+      "p_2027q1_wui_surge": 0.704
+    },
+    {
+      "iso": "SGP",
+      "name_zh": "新加坡",
+      "mbti": "ENTJ",
+      "ocean_summary": "O=0.78 C=0.96 E=0.7 A=0.4 N=0.62 α=0.15",
+      "latest_gprc": null,
+      "latest_wui": 0.5741,
+      "latest_cpi_yoy": 2.0,
+      "months_to_election_2027q1": 40.0,
+      "p_2027q1_gpr_rivals": null,
+      "p_2027q1_gpr_surge": null,
+      "p_2027q1_wui_rivals": 0.7418,
+      "p_2027q1_wui_surge": 0.7388
+    }
+  ]
+}

@@ -4,6 +4,12 @@ book/
 PROGRESS.md
 00-bible/outline.md
 
+# Large third-party raw benchmark downloads (auto-fetched on demand) & local runtime state
+data/benchmarks/
+data/live_learning_state.json
+data/daily_governance_state.json
+reports/
+
 # Python & OS artifacts
 __pycache__/
 *.py[cod]

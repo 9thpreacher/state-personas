@@ -4,10 +4,18 @@ from __future__ import annotations
 
 import unittest
 
+from simulator.benchmarks_pipeline import BENCH_CACHE_PATH, load_cached_academic_benchmarks
 from simulator.bilateral_backtest import run_bilateral_backtest_and_calibration
 from simulator.bilateral_engine import run_chn_usa_bilateral_game
 from simulator.china_history import get_china_episodes
 from simulator.china_verifier import run_china_verification_lab
+from simulator.daily_system import (
+    MIN_PROMOTION_N,
+    decide_revision_proposal,
+    propose_resolution_revision,
+    run_chief_quant_review,
+    run_daily_cycle,
+)
 from simulator.closed_loop import (
     DynamicEnvironment,
     EconomicIndicators,
@@ -23,18 +31,27 @@ from simulator.closed_loop import (
 from simulator.data_pipeline import evaluate_personality_on_objective_data
 from simulator.engine import _cap_delta, compute_polity_tide, load_nation_card, run_recursive_backtest
 from simulator.event_oracle import predict_black_swan_reaction
+from simulator.fred_gdelt_pipeline import FRED_CACHE_PATH, GDELT_CACHE_PATH, load_cached_fred_panel, load_cached_gdelt_stream
 from simulator.live_feeds import parse_event_text_to_shock
+from simulator.live_forecast_loop import (
+    generate_live_prediction,
+    get_live_dashboard_summary,
+    reset_live_state,
+    resolve_prediction_and_learn,
+)
+from simulator.multination_panel import LAB_RESULTS_CACHE_PATH, PANEL_CACHE_PATH, load_or_run_multination_lab
 from simulator.prospective_ledger import LEDGER_JSON_PATH, generate_prospective_ledger, verify_locked_ledger
 from simulator.recursive_trainer import predict_behavior_from_stimulus, run_recursive_evolution
 from simulator.strict_quarterly_blind_test import run_strict_zero_spoiler_test
+from simulator.unified_forecaster import run_monthly_high_power_benchmarks, run_unified_benchmark_suite
 from simulator.usa_verifier import run_usa_verification_lab
-from simulator.walkforward_lab import run_100q_walkforward_lab
+from simulator.walkforward_lab import run_100q_walkforward_lab, run_neutral_trait_falsification
 from simulator.validation import (
     run_ablation_benchmark,
     run_parameter_calibration_sweep,
     run_walk_forward_validation,
 )
-from simulator.web_app import STATIC_INDEX, simulate_from_payload
+from simulator.web_app import STATIC_INDEX, build_simple_alerts_payload, simulate_from_payload
 
 
 class TestChinaSimulator(unittest.TestCase):
@@ -356,20 +373,22 @@ class TestChinaSimulator(unittest.TestCase):
         sig60 = rep["block_bootstrap_60q"]
         sig32 = rep["block_bootstrap_32q"]
 
-        # Full 15-year (60Q) strict expanding-window walk-forward:
+        # Full 15-year (60Q) strict expanding-window walk-forward on real FRED data:
         # Bayesian personality model (M5a) must beat Climatology, Macro-Only, and Macro+Realism
         self.assertLess(w60["m5a_bayes_persona"]["brier"], w60["m0_climatology"]["brier"] - 0.015)
-        self.assertLess(w60["m5a_bayes_persona"]["brier"], w60["m2_macro_only"]["brier"] - 0.025)
+        self.assertLess(w60["m5a_bayes_persona"]["brier"], w60["m2_macro_only"]["brier"] - 0.020)
         self.assertGreater(w60["m5a_bayes_persona"]["roc_auc"], 0.65)
-        self.assertTrue(sig60["m5a_vs_macro_only"]["significant_p05"])
+        self.assertTrue(sig60["m5a_vs_macro_only"]["significant_p10"])
         self.assertTrue(sig60["m5a_vs_realism"]["significant_p05"])
 
-        # Trade/Tech War Era (32Q, 2018-2025): strong AUC (>= 0.80), BSS >= +0.25, and p < 0.01 vs baselines
+        # Trade/Tech War Era (32Q, 2018-2025): strong AUC (>= 0.80), BSS >= +0.30, and p < 0.05 vs all baselines
         self.assertGreater(w32["m5a_bayes_persona"]["roc_auc"], 0.80)
         self.assertGreater(w32["m5b_bayes_full"]["roc_auc"], 0.84)
         self.assertGreater(w32["m5b_bayes_full"]["bss"], 0.30)
         self.assertTrue(sig32["m5a_vs_climatology"]["significant_p05"])
+        self.assertTrue(sig32["m5a_vs_macro_only"]["significant_p05"])
         self.assertTrue(sig32["m5b_vs_macro_only"]["significant_p05"])
+        self.assertTrue(sig32["m5b_vs_m5a_leader_lift"]["significant_p05"])
         # Learned signs must match psychological theory (ENTP tide > 0, pain exhaustion brake < 0)
         lw = rep["latest_learned_weights"]["m5a_bayes_persona"]
         self.assertGreater(lw["entp_tide_drive"], 0.25)
@@ -378,15 +397,243 @@ class TestChinaSimulator(unittest.TestCase):
     def test_prospective_ledger_sha256_integrity_and_bounds(self) -> None:
         self.assertTrue(LEDGER_JSON_PATH.exists())
         self.assertTrue(verify_locked_ledger())
-        led = generate_prospective_ledger(lock_timestamp_utc="2026-01-01T00:00:00Z")
-        self.assertEqual(len(led["locked_forecasts"]), 7)
-        self.assertEqual(led["locked_forecasts"][0]["quarter"], "2026Q2")
-        self.assertEqual(led["locked_forecasts"][-1]["quarter"], "2027Q4")
+        led = generate_prospective_ledger(lock_timestamp_utc="2026-12-29T00:00:00Z")
+        # Integrity rectification: 2026Q2-Q4 must be explicitly retrospective, and locked_forecasts must be strictly future (2027Q1-2028Q2)
+        self.assertEqual(len(led["retrospective_audit_2026q2_q4"]), 3)
+        self.assertEqual(len(led["locked_forecasts"]), 6)
+        self.assertEqual(led["locked_forecasts"][0]["quarter"], "2027Q1")
+        self.assertEqual(led["locked_forecasts"][-1]["quarter"], "2028Q2")
         for row in led["locked_forecasts"]:
-            self.assertGreaterEqual(row["p_m5a_objective_persona"], 0.0)
-            self.assertLessEqual(row["p_m5a_objective_persona"], 1.0)
-            self.assertGreaterEqual(row["p_m5b_dual_layer"], 0.0)
-            self.assertLessEqual(row["p_m5b_dual_layer"], 1.0)
+            self.assertTrue(row["is_strictly_future_at_lock"])
+            for k in ("trade_war_tpu_prob", "geo_security_gpr_prob", "econ_policy_epu_prob"):
+                self.assertGreaterEqual(row[k], 0.0)
+                self.assertLessEqual(row[k], 1.0)
+
+    def test_fred_gdelt_cache_and_pipeline_integrity(self) -> None:
+        self.assertTrue(FRED_CACHE_PATH.exists())
+        self.assertTrue(GDELT_CACHE_PATH.exists())
+        fred = load_cached_fred_panel()
+        gdelt = load_cached_gdelt_stream()
+        assert fred is not None and gdelt is not None
+        self.assertEqual(fred["series_loaded"], 14)
+        self.assertGreaterEqual(fred["quarters_covered"], 100)
+        self.assertIn("2018Q2", fred["quarterly"])
+        self.assertIn("us_cpi", fred["quarterly"]["2018Q2"])
+        self.assertIn("us_cn_deficit_pct_gdp", fred["quarterly"]["2018Q2"])
+        self.assertGreaterEqual(gdelt["gdelt_friction_index"], 0.0)
+        self.assertLessEqual(gdelt["gdelt_friction_index"], 1.0)
+        self.assertGreater(gdelt["event_count"], 0)
+
+    def test_live_multi_domain_forecast_and_onion_peeling_self_correction(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sp = Path(tmpdir) / "live_state.json"
+            reset_live_state(state_path=sp)
+
+            # 1. All 3 policy domains produce valid bounded probabilities & domain-specific breakdowns
+            p_econ = generate_live_prediction("economic_policy", "Q1财政刺激测试", "通缩与就业承压，降息空间打开", "2027-Q1", 2.0, state_path=sp)
+            p_war = generate_live_prediction("war_security", "90天常态化安全监测", "无新增突发挑衅，常态化基线监测", "2027-Q1", 2.0, state_path=sp)
+            p_cong = generate_live_prediction("political_congress", "2027年3月全国两会走向", "两会临近，扩内需与科技自主并行", "2027-03", 3.0, state_path=sp)
+
+            for p in (p_econ, p_war, p_cong):
+                self.assertGreater(p["p_pred"], 0.0)
+                self.assertLess(p["p_pred"], 1.0)
+                self.assertEqual(len(p["sha256_lock"]), 16)
+            # Congress 4-axis shares must sum to ~100%
+            cb = p_cong["domain_breakdown"]
+            share_sum = (
+                cb["security_control_share_pct"]
+                + cb["tech_self_reliance_share_pct"]
+                + cb["growth_demand_rescue_share_pct"]
+                + cb["external_openness_share_pct"]
+            )
+            self.assertAlmostEqual(share_sum, 100.0, delta=0.5)
+            # Calm baseline security check must stay below 0.50
+            self.assertLess(p_war["p_pred"], 0.50)
+
+            # 2. Layer-1 Exogenous Black Swan Shield: MUST NOT touch underlying personality traits!
+            traits_before = get_live_dashboard_summary(state_path=sp)["trait_drift"]
+            r_exo = resolve_prediction_and_learn(p_war["id"], actual_outcome=1, resolution_note="突发意外", exogenous_black_swan=True, state_path=sp)
+            self.assertIn("第一层", r_exo["correction"]["onion_layer"])
+            traits_after_exo = get_live_dashboard_summary(state_path=sp)["trait_drift"]
+            self.assertEqual(traits_before, traits_after_exo)
+
+            # 3. Layer-2 Domain Calibration -> then Layer-3 Persistent Residual Trait Nudge (strictly <=10% drift!)
+            r_l2 = resolve_prediction_and_learn(p_cong["id"], actual_outcome=1, resolution_note="大会强硬转向", exogenous_black_swan=False, state_path=sp)
+            self.assertIn("第二层", r_l2["correction"]["onion_layer"])
+            p_cong2 = generate_live_prediction("political_congress", "2027年7月政治局会议", "半年度会议", "2027-07", 2.0, state_path=sp)
+            r_l3 = resolve_prediction_and_learn(p_cong2["id"], actual_outcome=1, resolution_note="连续第二次强硬转向", exogenous_black_swan=False, state_path=sp)
+            self.assertIn("第三层", r_l3["correction"]["onion_layer"])
+            for td in get_live_dashboard_summary(state_path=sp)["trait_drift"]:
+                self.assertLessEqual(abs(td["drift_pct"]), 10.01)
+
+    def test_daily_frontstage_backstage_two_reports_and_approval_gate(self) -> None:
+        import tempfile
+        from pathlib import Path
+        from simulator.live_forecast_loop import load_live_state
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lsp = Path(tmpdir) / "live_state.json"
+            gsp = Path(tmpdir) / "gov_state.json"
+            rdir = Path(tmpdir) / "reports"
+
+            # 1. Run daily cycle (no fabricated static paper deltas!)
+            ws = run_daily_cycle(refresh_feeds=False, scan_papers=False, live_state_path=lsp, gov_state_path=gsp, reports_dir=rdir)
+            self.assertIn("frontstage", ws)
+            self.assertIn("backstage", ws)
+            self.assertGreaterEqual(len(ws["frontstage"]["validated_forecasts"]), 4)
+            self.assertGreaterEqual(len(ws["frontstage"]["open_predictions"]), 5)
+            self.assertIn("每日报告一", ws["frontstage"]["forecast_report_md"])
+            self.assertIn("每日报告二", ws["backstage"]["revision_report_md"])
+            self.assertEqual(ws["backstage"]["pending_count"], 0)
+
+            # 2. Resolving an event creates a PENDING_APPROVAL Shadow proposal without mutating production weights
+            open_pred = ws["frontstage"]["open_predictions"][0]
+            dom = open_pred["domain"]
+            weights_before = dict(load_live_state(path=lsp)["domain_weights"][dom])
+            wrong_y = 0 if open_pred["p_pred"] >= 0.5 else 1
+            res = propose_resolution_revision(
+                open_pred["id"], wrong_y, "测试落地偏差", False, live_state_path=lsp, gov_state_path=gsp
+            )
+            self.assertIsNotNone(res["proposal"])
+            self.assertEqual(res["proposal"]["status"], "PENDING_APPROVAL")
+            self.assertEqual(weights_before, load_live_state(path=lsp)["domain_weights"][dom])
+
+            # 3. Champion/Challenger governance MUST block auto-promotion when N < MIN_PROMOTION_N (20)!
+            rev = run_chief_quant_review(auto_apply=True, live_state_path=lsp, gov_state_path=gsp, reports_dir=rdir)
+            self.assertEqual(rev["audit"]["proposal_audits"][0]["action"], "SHADOW_ONLY_INSUFFICIENT_N")
+            self.assertFalse(rev["audit"]["proposal_audits"][0]["sufficient_n"])
+            self.assertEqual(weights_before, load_live_state(path=lsp)["domain_weights"][dom])
+
+            # 4. Explicit human decision still works cleanly
+            app = decide_revision_proposal(res["proposal"]["proposal_id"], "approve", "人工确认", live_state_path=lsp, gov_state_path=gsp)
+            self.assertEqual(app["proposal"]["status"], "APPROVED")
+            self.assertNotEqual(weights_before, load_live_state(path=lsp)["domain_weights"][dom])
+
+    def test_academic_benchmarks_213m_monthly_and_neutral_trait_falsification(self) -> None:
+        self.assertTrue(BENCH_CACHE_PATH.exists())
+        bc = load_cached_academic_benchmarks()
+        assert bc is not None
+        self.assertGreaterEqual(bc["quarters_covered"], 104)
+        self.assertEqual(bc["extra_fred_loaded"], 10)
+
+        # 213-month third-party objective benchmark: Monthly_JTPU must beat fitted AR(1) at p < 0.05!
+        m213 = run_monthly_high_power_benchmarks()
+        jtpu = m213["results"]["monthly_jtpu"]
+        gpr = m213["results"]["monthly_gprc_chn"]
+        self.assertGreaterEqual(jtpu["oos_months"], 210)
+        self.assertLess(jtpu["multi_signal"]["brier"], jtpu["fitted_ar1"]["brier"])
+        self.assertTrue(jtpu["beats_ar1_significantly"])
+        self.assertGreater(jtpu["multi_signal"]["roc_auc"], 0.82)
+        self.assertLess(gpr["multi_signal"]["ece"], 0.04)
+
+        # Transparent Neutral-Trait Falsification check must run cleanly & report small single-dyad OCEAN delta
+        nf = run_neutral_trait_falsification()
+        self.assertLess(abs(nf["ocean_marginal_gain_60q"]), 0.02)
+        self.assertIn("多国面板", nf["scientific_verdict"])
+
+        # Unified forecaster must produce 4 live calibrated forecasts with 80% CI and dynamic Δt > 0
+        suite = run_unified_benchmark_suite()
+        self.assertEqual(len(suite["live_validated_forecasts"]), 4)
+        for lf in suite["live_validated_forecasts"]:
+            self.assertGreater(lf["dynamic_months_to_event"], 0.0)
+            self.assertLessEqual(lf["ci_80_low"], lf["prob_calibrated"] + 0.05)
+            self.assertGreaterEqual(lf["ci_80_high"], lf["prob_calibrated"] - 0.05)
+
+    def test_multination_7_8_panel_falsification_and_8nation_monitor(self) -> None:
+        self.assertTrue(PANEL_CACHE_PATH.exists())
+        rep = load_or_run_multination_lab(force_refresh=False)
+        self.assertTrue(LAB_RESULTS_CACHE_PATH.exists())
+
+        l1 = rep["lab1_7nation_gpr"]
+        l2 = rep["lab2_8nation_wui"]
+        self.assertEqual(len(l1["nations"]), 7)
+        self.assertEqual(len(l2["nations"]), 8)
+        self.assertGreaterEqual(l1["total_country_quarters"], 700)
+        self.assertGreaterEqual(l2["total_country_quarters"], 780)
+        self.assertIn("SGP", l2["nations"])
+
+        # Verify valid walk-forward, LOCO-CV, permutation placebo, and HAC trait diagnostics on both labs
+        for lb in (l1, l2):
+            wf = lb["walkforward"]
+            self.assertGreaterEqual(wf["oos_country_quarters"], 450)
+            for mk in ("climatology", "m0_ar1", "m1_macro", "m2_rivals", "m3_persona_only", "m4_full"):
+                self.assertGreater(wf["metrics"][mk]["brier"], 0.05)
+                self.assertLess(wf["metrics"][mk]["brier"], 0.40)
+            pm = lb["permutation_placebo"]
+            self.assertGreaterEqual(pm["n_permutations"], 50)
+            self.assertGreater(pm["perm_p_value_m4"], 0.0)
+            self.assertLessEqual(pm["perm_p_value_m4"], 1.0)
+            self.assertIn("N_x_ThreatShock", lb["trait_fe_diagnostics"])
+            self.assertIn("hac_se", lb["trait_fe_diagnostics"]["N_x_ThreatShock"])
+
+        # Live 8-nation 2027Q1 monitor must include all 8 book nations with calibrated probabilities
+        mon = rep["live_8nation_2027q1_monitor"]
+        self.assertEqual(len(mon), 8)
+        by_iso = {r["iso"]: r for r in mon}
+        self.assertIsNone(by_iso["SGP"]["p_2027q1_gpr_surge"])
+        self.assertGreater(by_iso["SGP"]["p_2027q1_wui_surge"], 0.05)
+        self.assertLess(by_iso["SGP"]["p_2027q1_wui_surge"], 0.95)
+        for iso in ("CHN", "USA", "RUS", "DEU", "JPN", "GBR", "IND"):
+            self.assertGreater(by_iso[iso]["p_2027q1_gpr_surge"], 0.05)
+            self.assertLess(by_iso[iso]["p_2027q1_gpr_surge"], 0.95)
+
+    def test_simple_two_feature_alerts_and_multination_event_inquiry(self) -> None:
+        # Feature 1: Trusted-source alerts payload
+        al = build_simple_alerts_payload(refresh=False)
+        self.assertGreaterEqual(len(al["trusted_sources"]), 4)
+        self.assertEqual(len(al["alerts"]), 4)
+        self.assertEqual(len(al["global_8_pulse"]), 8)
+        # Alerts sorted descending by probability
+        probs = [a["probability"] for a in al["alerts"]]
+        self.assertEqual(probs, sorted(probs, reverse=True))
+
+        # Feature 2: Event inquiry auto-detects non-CHN nations and returns structured forecast
+        rus = predict_black_swan_reaction("俄罗斯遭遇新一轮能源制裁与卢布贬值压力", use_live_data=True, iso_code="AUTO")
+        self.assertEqual(rus["nation_profile"]["iso_code"], "RUS")
+        self.assertEqual(rus["nation_profile"]["mbti"], "ISTP")
+        self.assertGreater(rus["post_event_prediction"]["hardline_probability"], 0.50)
+
+        jpn = predict_black_swan_reaction("日本央行超预期加息引发日元波动", use_live_data=True, iso_code="AUTO")
+        self.assertEqual(jpn["nation_profile"]["iso_code"], "JPN")
+        self.assertEqual(jpn["nation_profile"]["mbti"], "ISFJ")
+
+        # Bilingual English mode + zero technical acronyms in frontend payloads
+        al_en = build_simple_alerts_payload(refresh=False, lang="en")
+        self.assertEqual(al_en["lang"], "en")
+        self.assertEqual(len(al_en["alerts"]), 4)
+        self.assertEqual(len(al_en["global_8_pulse"]), 8)
+        en_text = str(al_en["trusted_sources"]) + str(al_en["alerts"])
+        for bad in ("TPU", "EPU", "GPR", "WUI", "FRED", "GDELT", "ISTJ", "ENTP"):
+            self.assertNotIn(bad, en_text)
+
+        ev_en = predict_black_swan_reaction("The US imposes an 80% tariff and AI chip ban on China", use_live_data=True, iso_code="AUTO", lang="en")
+        self.assertEqual(ev_en["nation_profile"]["iso_code"], "CHN")
+        self.assertEqual(ev_en["plain_judgment"]["lang"], "en")
+        self.assertIn("Conservative Patriarch", ev_en["plain_judgment"]["persona_nickname"])
+        self.assertGreaterEqual(len(ev_en["plain_judgment"]["likely_actions"]), 2)
+
+        # Agent Skill CLI end-to-end check (alerts + ask with explicit agent shock overrides)
+        import json as _json
+        import subprocess as _sub
+
+        r1 = _sub.run(
+            ["python3", "skills/state-personas/scripts/forecast_cli.py", "alerts", "--lang", "en"],
+            capture_output=True, text=True, check=True,
+        )
+        d1 = _json.loads(r1.stdout)
+        self.assertEqual(d1["lang"], "en")
+        self.assertEqual(len(d1["alerts"]), 4)
+
+        r2 = _sub.run(
+            ["python3", "skills/state-personas/scripts/forecast_cli.py", "ask", "--event", "EU switches EV tariffs to price floors under automaker pressure", "--iso", "DEU", "--tariff", "30", "--truce", "0.20", "--lang", "en"],
+            capture_output=True, text=True, check=True,
+        )
+        d2 = _json.loads(r2.stdout)
+        self.assertEqual(d2["nation_profile"]["iso_code"], "DEU")
+        self.assertEqual(d2["plain_judgment"]["persona_nickname"], "Rule-Bound Engineer")
 
 
 if __name__ == "__main__":

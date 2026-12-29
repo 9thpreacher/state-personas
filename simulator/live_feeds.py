@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 from simulator.data_pipeline import CHINA_RAW_MACRO_SERIES, RawMacroSnapshot, raw_macro_to_env
+from simulator.fred_gdelt_pipeline import load_cached_fred_panel, load_cached_gdelt_stream
 from simulator.models import EnvironmentState
 
 _UA = "StatePersonasSimulator/1.0 (+https://github.com/state-personas)"
@@ -54,8 +55,8 @@ def _parse_yahoo_hsi_drawdown(json_text: str) -> float | None:
     return round(max(0.0, (peak - latest) / peak * 100.0), 2)
 
 
-def fetch_live_macro_snapshot() -> Dict[str, Any]:
-    """Fetch latest public macro series (FRED FEDFUNDS, World Bank CPI, Yahoo HSI drawdown).
+def fetch_live_macro_snapshot(include_yahoo: bool = False) -> Dict[str, Any]:
+    """Fetch latest public macro series (real FRED + GDELT cache, optional Yahoo HSI drawdown).
 
     Falls back gracefully to latest documented snapshot (`CHN-2025B`) when offline/sandboxed.
     """
@@ -64,52 +65,78 @@ def fetch_live_macro_snapshot() -> Dict[str, Any]:
     live_sources: List[str] = []
     fallback_fields: List[str] = []
 
-    # 1. US Federal Funds Rate via FRED public CSV
-    try:
-        fed_csv = _fetch_text("https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS")
-        fed = _parse_fred_latest(fed_csv)
-        if fed is not None:
+    # 1. Real Official FRED Quarterly/Latest Macro Cache (populated by fred_gdelt_pipeline via HTTP/2 curl)
+    fred_cache = load_cached_fred_panel()
+    gdelt_cache = load_cached_gdelt_stream()
+    gdelt_friction: float | None = None
+
+    if fred_cache and fred_cache.get("series_status"):
+        st = fred_cache["series_status"]
+        if st.get("FEDFUNDS", {}).get("latest_value") is not None:
+            fed = float(st["FEDFUNDS"]["latest_value"])
             live_vals["fed_rate_pct"] = round(fed, 2)
-            live_sources.append(f"FRED FEDFUNDS ({fed:.2f}%)")
+            live_sources.append(f"FRED FEDFUNDS ({fed:.2f}%, {st['FEDFUNDS']['last_date']})")
         else:
             fallback_fields.append("fed_rate_pct")
-    except Exception:
-        fallback_fields.append("fed_rate_pct")
 
-    # 2. Hang Seng 2Y Peak-to-Trough Drawdown via Yahoo Finance Chart API
-    try:
-        hsi_json = _fetch_text("https://query1.finance.yahoo.com/v8/finance/chart/%5EHSI?range=2y&interval=1mo")
-        dd = _parse_yahoo_hsi_drawdown(hsi_json)
-        if dd is not None:
-            live_vals["equity_drawdown_pct"] = dd
-            live_sources.append(f"Yahoo HSI 2Y回撤 ({dd:.1f}%)")
-        else:
+        if st.get("DEXCHUS", {}).get("latest_value") is not None:
+            fx = float(st["DEXCHUS"]["latest_value"])
+            live_sources.append(f"FRED USD/CNY ({fx:.3f}, {st['DEXCHUS']['last_date']})")
+
+        if st.get("QCNPAM770A", {}).get("latest_value") is not None:
+            cr = float(st["QCNPAM770A"]["latest_value"])
+            live_sources.append(f"FRED/BIS 中国私人信贷/GDP ({cr:.1f}%)")
+
+        # Pull latest available quarterly CN CPI from FRED if present
+        qmap = fred_cache.get("quarterly", {})
+        for qk in sorted(qmap.keys(), reverse=True):
+            if "cn_cpi" in qmap[qk]:
+                cpi_v = float(qmap[qk]["cn_cpi"])
+                live_vals["cpi_pct"] = round(cpi_v, 2)
+                live_sources.append(f"FRED/OECD CHN CPI ({cpi_v:.2f}%, {qk})")
+                break
+    else:
+        # Direct lightweight FRED fallback when cache hasn't been initialized
+        try:
+            fed_csv = _fetch_text("https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS")
+            fed = _parse_fred_latest(fed_csv)
+            if fed is not None:
+                live_vals["fed_rate_pct"] = round(fed, 2)
+                live_sources.append(f"FRED FEDFUNDS ({fed:.2f}%)")
+            else:
+                fallback_fields.append("fed_rate_pct")
+        except Exception:
+            fallback_fields.append("fed_rate_pct")
+
+    if gdelt_cache and gdelt_cache.get("event_count", 0) > 0:
+        gdelt_friction = float(gdelt_cache["gdelt_friction_index"])
+        live_vals["external_shock"] = round(0.55 * float(live_vals["external_shock"]) + 0.45 * gdelt_friction, 4)
+        live_sources.append(
+            f"GDELT 2.0 72h摩擦指数 ({gdelt_friction:.3f}, Gold={gdelt_cache['goldstein_mean']:+.2f}, n={gdelt_cache['event_count']})"
+        )
+
+    # 2. Hang Seng 2Y Peak-to-Trough Drawdown via Yahoo Finance Chart API (optional live network call)
+    if include_yahoo or not fred_cache:
+        try:
+            hsi_json = _fetch_text("https://query1.finance.yahoo.com/v8/finance/chart/%5EHSI?range=2y&interval=1mo", timeout=2.0)
+            dd = _parse_yahoo_hsi_drawdown(hsi_json)
+            if dd is not None:
+                live_vals["equity_drawdown_pct"] = dd
+                live_sources.append(f"Yahoo HSI 2Y回撤 ({dd:.1f}%)")
+            else:
+                fallback_fields.append("equity_drawdown_pct")
+        except Exception:
             fallback_fields.append("equity_drawdown_pct")
-    except Exception:
-        fallback_fields.append("equity_drawdown_pct")
-
-    # 3. World Bank China CPI YoY (FP.CPI.TOTL.ZG)
-    try:
-        wb_json = _fetch_text("https://api.worldbank.org/v2/country/CHN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=5")
-        parsed = json.loads(wb_json)
-        if isinstance(parsed, list) and len(parsed) > 1:
-            for entry in parsed[1]:
-                if entry.get("value") is not None:
-                    cpi_v = round(float(entry["value"]), 2)
-                    live_vals["cpi_pct"] = cpi_v
-                    live_sources.append(f"WorldBank CHN CPI ({cpi_v:.2f}%)")
-                    break
-    except Exception:
-        fallback_fields.append("cpi_pct")
 
     snap = RawMacroSnapshot(**{k: live_vals[k] for k in RawMacroSnapshot.__dataclass_fields__})
     env = raw_macro_to_env(snap)
 
     return {
-        "mode": "live_partial" if live_sources else "cached_baseline",
+        "mode": "live_fred_gdelt" if (fred_cache or gdelt_cache) else ("live_partial" if live_sources else "cached_baseline"),
         "fetched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "live_sources": live_sources,
         "fallback_fields": fallback_fields,
+        "gdelt_friction_index": gdelt_friction,
         "raw_snapshot": asdict(snap),
         "normalized_env": asdict(env),
     }
@@ -143,25 +170,25 @@ def parse_event_text_to_shock(event_text: str) -> Dict[str, Any]:
         tech_embargo = min(100.0, 65.0 * amp)
         matched_tags.append("技术/算力断供(创伤红线敏感)")
 
-    if any(k in low for k in ("台海", "台湾", "南海", "钓鱼岛", "主权", "军演", "封锁", "战争", "冲突", "taiwan", "south china sea", "blockade", "military")):
+    if any(k in low for k in ("台海", "台湾", "南海", "钓鱼岛", "主权", "军演", "封锁", "战争", "冲突", "导弹", "核", "前线", "俄乌", "中东", "霍尔木兹", "航运", "海峡", "taiwan", "south china sea", "blockade", "military", "war", "hormuz", "missile")):
         geo_friction = min(100.0, 75.0 * amp)
         matched_tags.append("主权与地缘安全红线")
 
-    if any(k in low for k in ("休战", "降税", "协议", "免签", "缓和", "破冰", "解除", "松绑", "truce", "rollback", "deal", "visa-free", "thaw")):
+    if any(k in low for k in ("休战", "降税", "协议", "免签", "缓和", "破冰", "解除", "松绑", "停火", "和谈", "truce", "rollback", "deal", "visa-free", "thaw", "ceasefire")):
         truce_delta = min(0.55, 0.35 * amp)
         matched_tags.append("外部缓和与谈判窗口")
 
-    if any(k in low for k in ("加息", "缩表", "强美元", "外流", "贬值", "rate hike", "usd surge", "capital outflow")):
+    if any(k in low for k in ("加息", "缩表", "强美元", "外流", "贬值", "油价", "能源危机", "通胀", "飙升", "rate hike", "usd surge", "capital outflow", "oil shock", "inflation")):
         gfc_delta = min(0.45, 0.25 * amp)
-        matched_tags.append("美元流动性抽血")
+        matched_tags.append("汇率/通胀与外部流动性压力")
     elif any(k in low for k in ("降息", "宽松", "rate cut", "qe", "dovish")):
         gfc_delta = -0.20
         matched_tags.append("外部流动性转向宽松")
 
-    if any(k in low for k in ("失业", "通缩", "违约", "爆雷", "地方债", "消费萎缩", "地产危机", "unemployment", "deflation", "default")):
+    if any(k in low for k in ("失业", "通缩", "违约", "爆雷", "地方债", "消费萎缩", "地产危机", "衰退", "赤字", "滞胀", "unemployment", "deflation", "default", "recession")):
         dom_delta = min(55.0, 32.0 * amp)
-        matched_tags.append("内部就业/债务压力脉冲")
-    elif any(k in low for k in ("特别国债", "降准", "财政发钱", "直达消费", "大刺激", "stimulus", "fiscal relief")):
+        matched_tags.append("内部经济/就业与财政压力")
+    elif any(k in low for k in ("特别国债", "降准", "财政发钱", "直达消费", "大刺激", "消费补贴", "救市", "stimulus", "fiscal relief")):
         dom_delta = -25.0
         matched_tags.append("对内财政减负/刺激托底")
 

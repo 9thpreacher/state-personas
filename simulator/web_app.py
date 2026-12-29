@@ -9,10 +9,19 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict
+from urllib.parse import parse_qs, urlparse
 
+from simulator.benchmarks_pipeline import fetch_academic_benchmarks
 from simulator.bilateral_backtest import run_bilateral_backtest_and_calibration
 from simulator.bilateral_engine import run_chn_usa_bilateral_game
 from simulator.china_verifier import run_china_verification_lab
+from simulator.daily_system import (
+    decide_revision_proposal,
+    get_daily_workspace_payload,
+    propose_resolution_revision,
+    run_chief_quant_review,
+    run_daily_cycle,
+)
 from simulator.closed_loop import (
     DynamicEnvironment,
     EconomicIndicators,
@@ -24,9 +33,25 @@ from simulator.closed_loop import (
 from simulator.data_pipeline import evaluate_personality_on_objective_data
 from simulator.engine import load_nation_card
 from simulator.event_oracle import predict_black_swan_reaction
+from simulator.simple_alerts import build_simple_alerts_payload
+from simulator.fred_gdelt_pipeline import (
+    fetch_fred_quarterly_panel,
+    fetch_gdelt_bilateral_stream,
+    load_cached_fred_panel,
+    load_cached_gdelt_stream,
+)
 from simulator.live_feeds import fetch_live_macro_snapshot, fetch_live_news_headlines
+from simulator.live_forecast_loop import (
+    generate_live_prediction,
+    get_live_dashboard_summary,
+    reset_live_state,
+    resolve_prediction_and_learn,
+    run_demo_calibration_drill,
+)
+from simulator.multination_panel import fetch_multination_panel_cache, load_or_run_multination_lab
 from simulator.recursive_trainer import run_recursive_evolution
 from simulator.strict_quarterly_blind_test import run_strict_zero_spoiler_test
+from simulator.unified_forecaster import run_unified_benchmark_suite
 from simulator.usa_verifier import run_usa_verification_lab
 from simulator.walkforward_lab import run_100q_walkforward_lab
 from simulator.validation import (
@@ -143,9 +168,21 @@ class SimulatorHTTPHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return  # Keep terminal output quiet
 
+    def _send_cors_headers(self) -> None:
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._send_cors_headers()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def _send_json(self, data: Dict[str, Any], status: int = HTTPStatus.OK) -> None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
+        self._send_cors_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -205,11 +242,60 @@ class SimulatorHTTPHandler(BaseHTTPRequestHandler):
             self._send_json(run_strict_zero_spoiler_test())
         elif self.path == "/api/walkforward-100q":
             self._send_json(run_100q_walkforward_lab())
+        elif self.path == "/api/live-loop":
+            self._send_json(get_live_dashboard_summary())
+        elif self.path == "/api/daily":
+            self._send_json(get_daily_workspace_payload())
+        elif self.path == "/api/unified-benchmarks":
+            self._send_json(run_unified_benchmark_suite())
+        elif self.path.startswith("/api/simple-alerts"):
+            parsed_u = urlparse(self.path)
+            qs = parse_qs(parsed_u.query)
+            do_ref = qs.get("refresh", ["0"])[0] == "1"
+            req_lang = qs.get("lang", ["zh"])[0]
+            self._send_json(build_simple_alerts_payload(refresh=do_ref, lang=req_lang))
+        elif self.path in ("/api/multination-panel", "/api/multination-panel?refresh=1"):
+            self._send_json(load_or_run_multination_lab(force_refresh=("refresh=1" in self.path)))
+        elif self.path in ("/api/fred-gdelt", "/api/fred-gdelt?refresh=1"):
+            refresh = "refresh=1" in self.path
+            fred = fetch_fred_quarterly_panel(save_cache=True) if refresh else (load_cached_fred_panel() or fetch_fred_quarterly_panel(save_cache=True))
+            gdelt = fetch_gdelt_bilateral_stream(hours_back=72, step_hours=4, save_cache=True) if refresh else (load_cached_gdelt_stream() or fetch_gdelt_bilateral_stream(hours_back=72, step_hours=4, save_cache=True))
+            # Return compact latest quarterly summary + full series status + GDELT stream
+            qmap = fred.get("quarterly", {})
+            recent_qs = sorted(qmap.keys())[-8:]
+            self._send_json(
+                {
+                    "refreshed_live": refresh,
+                    "fred": {
+                        "fetched_at_utc": fred.get("fetched_at_utc"),
+                        "series_loaded": fred.get("series_loaded"),
+                        "series_total": fred.get("series_total"),
+                        "quarters_covered": fred.get("quarters_covered"),
+                        "series_status": fred.get("series_status"),
+                        "recent_quarters": {q: qmap[q] for q in recent_qs},
+                    },
+                    "gdelt": gdelt,
+                }
+            )
         else:
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
 
     def do_POST(self) -> None:
-        if self.path not in ("/api/simulate", "/api/predict-event", "/api/bilateral"):
+        valid_posts = (
+            "/api/simulate",
+            "/api/predict-event",
+            "/api/bilateral",
+            "/api/live-loop/predict",
+            "/api/live-loop/resolve",
+            "/api/live-loop/demo",
+            "/api/live-loop/reset",
+            "/api/daily/run",
+            "/api/daily/add-event",
+            "/api/daily/resolve-propose",
+            "/api/daily/decide",
+            "/api/daily/chief-review",
+        )
+        if self.path not in valid_posts:
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
             return
         length = int(self.headers.get("Content-Length", "0"))
@@ -218,6 +304,105 @@ class SimulatorHTTPHandler(BaseHTTPRequestHandler):
             payload = json.loads(raw.decode("utf-8"))
         except json.JSONDecodeError:
             self._send_json({"error": "Invalid JSON"}, status=HTTPStatus.BAD_REQUEST)
+            return
+        if self.path == "/api/daily/run":
+            refresh = bool(payload.get("refresh_feeds", False))
+            scan_papers = bool(payload.get("scan_papers", True))
+            self._send_json(run_daily_cycle(refresh_feeds=refresh, scan_papers=scan_papers))
+            return
+        if self.path == "/api/daily/add-event":
+            title = str(payload.get("title", "")).strip()
+            if not title:
+                self._send_json({"error": "title is required"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            generate_live_prediction(
+                domain=str(payload.get("domain", "political_congress")),
+                title=title,
+                context_text=str(payload.get("context_text", "")),
+                target_date=str(payload.get("target_date", "2027-Q1")),
+                months_to_event=float(payload.get("months_to_event", 3.0)),
+                save_to_ledger=True,
+            )
+            self._send_json(run_daily_cycle(refresh_feeds=False, scan_papers=False))
+            return
+        if self.path == "/api/daily/chief-review":
+            # Champion/Challenger governance default: NEVER auto-mutate production kernel unless explicitly passed!
+            auto_apply = bool(payload.get("auto_apply", False))
+            res = run_chief_quant_review(auto_apply=auto_apply)
+            self._send_json(res["workspace"])
+            return
+        if self.path == "/api/daily/resolve-propose":
+            pid = str(payload.get("prediction_id", "")).strip()
+            if not pid or "actual_outcome" not in payload:
+                self._send_json({"error": "prediction_id and actual_outcome are required"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                propose_resolution_revision(
+                    prediction_id=pid,
+                    actual_outcome=int(payload["actual_outcome"]),
+                    resolution_note=str(payload.get("resolution_note", "")),
+                    exogenous_black_swan=bool(payload.get("exogenous_black_swan", False)),
+                )
+            except (KeyError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            self._send_json(run_daily_cycle(refresh_feeds=False, scan_papers=False))
+            return
+        if self.path == "/api/daily/decide":
+            prop_id = str(payload.get("proposal_id", "")).strip()
+            decision = str(payload.get("decision", "")).strip()
+            if not prop_id or decision not in ("approve", "reject"):
+                self._send_json({"error": "proposal_id and decision ('approve'|'reject') are required"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                decide_revision_proposal(
+                    proposal_id=prop_id,
+                    decision=decision,
+                    user_note=str(payload.get("user_note", "")),
+                )
+            except (KeyError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            self._send_json(run_daily_cycle(refresh_feeds=False, scan_papers=False))
+            return
+        if self.path == "/api/live-loop/predict":
+            domain = str(payload.get("domain", "political_congress"))
+            title = str(payload.get("title", "")).strip()
+            if not title:
+                self._send_json({"error": "title is required"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            rec = generate_live_prediction(
+                domain=domain,
+                title=title,
+                context_text=str(payload.get("context_text", "")),
+                target_date=str(payload.get("target_date", "2027-Q1")),
+                months_to_event=float(payload.get("months_to_event", 3.0)),
+                save_to_ledger=bool(payload.get("save_to_ledger", True)),
+            )
+            self._send_json({"prediction": rec, "summary": get_live_dashboard_summary()})
+            return
+        if self.path == "/api/live-loop/resolve":
+            pid = str(payload.get("prediction_id", "")).strip()
+            if not pid or "actual_outcome" not in payload:
+                self._send_json({"error": "prediction_id and actual_outcome (0 or 1) are required"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                res = resolve_prediction_and_learn(
+                    prediction_id=pid,
+                    actual_outcome=int(payload["actual_outcome"]),
+                    resolution_note=str(payload.get("resolution_note", "")),
+                    exogenous_black_swan=bool(payload.get("exogenous_black_swan", False)),
+                )
+            except (KeyError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            self._send_json(res)
+            return
+        if self.path == "/api/live-loop/demo":
+            self._send_json(run_demo_calibration_drill())
+            return
+        if self.path == "/api/live-loop/reset":
+            self._send_json(reset_live_state())
             return
         if self.path == "/api/bilateral":
             scenario = str(payload.get("scenario", "us_tech_tariff_blitz"))
@@ -231,7 +416,19 @@ class SimulatorHTTPHandler(BaseHTTPRequestHandler):
                 return
             use_live = bool(payload.get("use_live_data", True))
             dt = float(payload.get("months_to_cycle_node", 16.0))
-            self._send_json(predict_black_swan_reaction(event_text, use_live_data=use_live, months_to_cycle_node=dt))
+            iso_code = str(payload.get("iso_code", "CHN")).strip() or "CHN"
+            req_lang = str(payload.get("lang", "zh")).strip() or "zh"
+            llm_cfg = payload.get("llm_config") if isinstance(payload.get("llm_config"), dict) else None
+            self._send_json(
+                predict_black_swan_reaction(
+                    event_text,
+                    use_live_data=use_live,
+                    months_to_cycle_node=dt,
+                    iso_code=iso_code,
+                    lang=req_lang,
+                    llm_config=llm_cfg,
+                )
+            )
             return
         result = simulate_from_payload(payload)
         self._send_json(result)
@@ -317,6 +514,13 @@ def main() -> None:
     if args.cli:
         run_cli(args)
         return
+
+    # Pre-warm bilingual simple alerts cache before accepting requests so ZH & EN page loads are instant (<5ms)
+    try:
+        build_simple_alerts_payload(refresh=False, lang="zh")
+        build_simple_alerts_payload(refresh=False, lang="en")
+    except Exception:
+        pass
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), SimulatorHTTPHandler)
     print(f"China Personality Simulator Web UI running at: http://127.0.0.1:{args.port}")

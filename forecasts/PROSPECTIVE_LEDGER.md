@@ -1,37 +1,40 @@
-# State Personas `v1.1.0` — Tamper-Evident Prospective Forecast Ledger (`2026Q2–2027Q4`)
+# State Personas `v1.3.0` — Integrity-Rectified Prospective Forecast Ledger (`2027Q1–2028Q2`)
 
-> **Zero-Hindsight Public Accountability**: All probabilities below are deterministically generated
-> from the 100-quarter (`2001Q1–2025Q4`) Bayesian MAP Walk-Forward model (`M5a` / `M5b`) and the
-> `CHN (ISTJ) ↔ USA (ENTP)` Dual-Brain GlobalPools engine, sealed with a canonical SHA-256 digest
-> and committed publicly to GitHub so future quarters can be scored objectively with zero retroactive edits.
+> **Audit Rectification Notice**: In `v1.1.0` (sealed `2026-12-27`), quarters `2026Q2–2026Q4` had already
+> elapsed and therefore were NOT genuinely prospective. `v1.3.0` explicitly separates `2026Q2–2026Q4` as
+> **Retrospective Audit** below (scored against realized official third-party data) and seals ONLY genuinely
+> future quarters (**`2027Q1–2028Q2`**) driven directly by the empirically fitted walk-forward BMA models.
 
-- **Model Release**: `v1.1.0`
-- **Training Data Cutoff**: `2001Q1-2025Q4 (100 continuous quarters)`
-- **Sealed Timestamp (UTC)**: `2026-12-27T17:29:00Z`
-- **Canonical Payload SHA-256**: `b2f61e774aa6021ce39473bc295e39482535f9cfdf3edc1a3f714a97c465beb2`
+- **Model Release**: `v1.3.0`
+- **Training Data Cutoff**: `2001Q1-2026Q4 (104 quarters)`
+- **Sealed Timestamp (UTC)**: `2026-12-29T09:19:23Z`
+- **Canonical Payload SHA-256**: `c505d5313cd8d1a62228c9c8237a0c0494ab413b2ced8072891e555288eaffda`
 
-## Objective Resolution Criteria (`y ∈ {0, 1}`)
+## 1. Objective Third-Party Resolution Criteria (Zero Subjective Coding)
 
-> y = 1 (Major Bilateral Escalation) if, during the calendar quarter, either (a) the US enacts or formally announces a new tariff hike >=10pp on >=$20B of Chinese goods or a major new BIS/Export Control rule targeting Chinese semiconductors/AI/cloud/biotech, OR (b) China enacts a new retaliatory tariff package, critical-mineral/rare-earth export control tightening, or major sanctions against major US defense/tech firms, OR (c) a direct US-China military/Taiwan Strait crisis triggers formal carrier/blockade-level mobilization. Routine diplomatic rhetoric or maintaining existing tariffs = 0.
+> 100% Third-Party Objective Resolution (Zero Subjective Coding): (1) `trade_war_tpu`: y=1 iff realized quarterly Joint Log-TPU = 0.5*ln(CN_MAINLAND_TPU) + 0.5*ln(US_TPU) exceeds its strictly causal trailing 12-quarter mean (sources: Davis-Liu-Sheng Mainland EPU/TPU & Caldara et al. JME TPU); (2) `geopolitical_security_gpr`: y=1 iff realized quarterly ln(GPRC_CHN) exceeds its strictly causal trailing 12-quarter mean (source: Caldara & Iacoviello AER Geopolitical Risk Index); (3) `economic_policy_epu`: y=1 iff realized quarterly ln(CN_MAINLAND_EPU) exceeds its strictly causal trailing 12-quarter mean.
 
-## Locked Quarterly Forecasts (`2026Q2–2027Q4`)
+## 2. Locked Strictly-Future Forecasts (`2027Q1–2028Q2`, All Quarter-Ends > Lock Date)
 
-| Target Quarter | US Elect Clock | CHN Cycle Clock | `M5a` Pure Persona `P(Esc)` | `M5b` Dual-Layer `P(Esc)` | Risk Band | Dual-Brain Baseline Regime | Key Causal Drivers | Realized (`0/1`) |
-| :--- | :---: | :---: | :---: | :---: | :--- | :--- | :--- | :---: |
-| **2026Q2** | `7m` | `19m` | **`41.9%`** | **`59.1%`** | `HIGH_ALERT (高危升级窗口)` | 竞合紧平衡（斗而不破） | 美中期选举潮汐峰值(距投票7月)；累积痛感刹车启动(E[痛]=0.42) | `PENDING` |
-| **2026Q3** | `4m` | `16m` | **`55.4%`** | **`71.1%`** | `HIGH_ALERT (高危升级窗口)` | 竞合紧平衡（斗而不破） | 美中期选举潮汐峰值(距投票4月)；累积痛感刹车启动(E[痛]=0.55) | `PENDING` |
-| **2026Q4** | `1m` | `13m` | **`48.2%`** | **`64.6%`** | `HIGH_ALERT (高危升级窗口)` | 竞合紧平衡（斗而不破） | 美中期选举潮汐峰值(距投票1月)；累积痛感刹车启动(E[痛]=0.61) | `PENDING` |
-| **2027Q1** | `22m` | `10m` | **`19.9%`** | **`31.6%`** | `ELEVATED_WATCH (中高位摩擦警戒)` | 竞合紧平衡（斗而不破） | 选后新国会授权期(距大选22月)；中方五年换届临近(Δt=10月)；累积痛感刹车启动(E[痛]=0.55) | `PENDING` |
-| **2027Q2** | `19m` | `7m` | **`36.6%`** | **`52.3%`** | `HIGH_ALERT (高危升级窗口)` | 竞合紧平衡（斗而不破） | 选后新国会授权期(距大选19月)；中方五年换届临近(Δt=7月)；累积痛感刹车启动(E[痛]=0.57) | `PENDING` |
-| **2027Q3** | `16m` | `4m` | **`20.2%`** | **`31.6%`** | `ELEVATED_WATCH (中高位摩擦警戒)` | 竞合紧平衡（斗而不破） | 中方五年换届临近(Δt=4月)；累积痛感刹车启动(E[痛]=0.53) | `PENDING` |
-| **2027Q4** | `13m` | `1m` | **`22.3%`** | **`34.5%`** | `ELEVATED_WATCH (中高位摩擦警戒)` | 竞合紧平衡（斗而不破） | 中方五年换届临近(Δt=1月)；累积痛感刹车启动(E[痛]=0.51) | `PENDING` |
+| Target Quarter | Horizon | US Elect / CHN Cycle | Trade Friction (`Joint TPU`) [80% CI] | Geopolitical Risk (`GPRC_CHN`) [80% CI] | Econ Policy Stress (`CN_EPU`) [80% CI] | Status |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **2027Q1** | `+1Q` | `22m / 10m` | **`62.3%`** `[50%–75%]` | **`39.0%`** `[30%–48%]` | **`65.3%`** `[55%–75%]` | `PROSPECTIVE_LOCKED` |
+| **2027Q2** | `+2Q` | `19m / 7m` | **`58.8%`** `[41%–77%]` | **`46.4%`** `[33%–60%]` | **`62.3%`** `[48%–76%]` | `PROSPECTIVE_LOCKED` |
+| **2027Q3** | `+3Q` | `16m / 4m` | **`56.5%`** `[35%–78%]` | **`50.1%`** `[34%–66%]` | **`60.3%`** `[43%–77%]` | `PROSPECTIVE_LOCKED` |
+| **2027Q4** | `+4Q` | `13m / 1m` | **`54.9%`** `[30%–80%]` | **`52.6%`** `[34%–71%]` | **`58.9%`** `[39%–79%]` | `PROSPECTIVE_LOCKED` |
+| **2028Q1** | `+5Q` | `10m / 58m` | **`53.8%`** `[26%–82%]` | **`52.3%`** `[31%–73%]` | **`57.9%`** `[36%–80%]` | `PROSPECTIVE_LOCKED` |
+| **2028Q2** | `+6Q` | `7m / 55m` | **`57.1%`** `[26%–88%]` | **`53.4%`** `[31%–76%]` | **`57.3%`** `[33%–81%]` | `PROSPECTIVE_LOCKED` |
 
-## How to Independently Verify the Digest & Score Future Quarters
+## 3. Retrospective Audit of Already-Elapsed `2026Q2–2026Q4` (Honesty Disclosure)
+
+| Quarter | Realized `GPRC_CHN` | Realized `CN_TPU / US_TPU` | Realized `CN_EPU` | Walk-Forward OOS `Trade / Geo / Econ` Actuals | Status |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `2026Q2` | `1.412` | `158.91 / 194.88` | `276.44` | `0 / 1 / 0` | `HISTORICAL_RETROSPECTIVE` |
+| `2026Q3` | `1.1448` | `228.53 / 221.88` | `287.61` | `0 / 1 / 0` | `HISTORICAL_RETROSPECTIVE` |
+| `2026Q4` | `0.9384` | `336.82 / 233.42` | `330.67` | `1 / 0 / 1` | `HISTORICAL_RETROSPECTIVE` |
+
+## 4. Independent Verification
 
 ```bash
-# Reproduce the exact locked predictions and verify canonical SHA-256 integrity
 python3 -m simulator.prospective_ledger --verify
 ```
-
-Once each quarter concludes, contributors or maintainers can record the realized binary outcome (`0` or `1`)
-against the immutable `v1.1.0` Git tag and compute live prospective **Brier Score**, **LogLoss**, and **BSS**.

@@ -3,1201 +3,839 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>国家性格推演沙盘 — 中国（ISTJ）交互控制台</title>
+  <title>国家性格预测台 · State Personas</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --card: #162032;
-      --border: #334155;
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --card: #162138;
+      --card-hover: #1c2b48;
+      --border: #253450;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --red: #f87171;
+      --blue: #38bdf8;
+      --primary: #2563eb;
       --green: #34d399;
       --amber: #fbbf24;
-      --purple: #a78bfa;
+      --red: #f87171;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.62;
     }
     header {
-      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 17, 32, 0.93);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
-      background: #0b1220;
+      flex-wrap: wrap;
     }
-    header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
-    header .sub { color: var(--muted); font-size: 0.85rem; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .brand .sub { font-size: 0.79rem; color: var(--muted); }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     button {
-      background: #2563eb;
-      color: white;
+      background: var(--primary);
+      color: #fff;
       border: none;
-      border-radius: 6px;
-      padding: 7px 13px;
+      border-radius: 8px;
+      padding: 8px 14px;
       font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
-      font-weight: 600;
     }
-    button:hover { opacity: 0.9; }
-    button.secondary { background: #334155; color: var(--text); }
-    button.danger { background: #b91c1c; }
-    button.warn { background: #b45309; }
-    .layout {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      min-height: calc(100vh - 68px);
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    button.ghost {
+      background: #1d2b45;
+      color: var(--text);
+      border: 1px solid var(--border);
     }
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-    aside {
-      border-right: 1px solid var(--border);
-      padding: 18px;
-      background: var(--panel);
-      overflow-y: auto;
-      max-height: calc(100vh - 68px);
-    }
-    main {
-      padding: 20px;
-      overflow-y: auto;
-    }
-    .group-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin: 14px 0 10px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--border);
-    }
-    .group-title:first-child { margin-top: 0; }
-    .control { margin-bottom: 12px; }
-    .control-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-    .control-val { color: var(--accent); font-family: monospace; }
-    .control input[type="range"] {
-      width: 100%;
-      margin: 4px 0 2px;
-      accent-color: var(--accent);
-    }
-    .hint { font-size: 0.75rem; color: var(--muted); }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .kpi {
-      background: var(--card);
+    .lang-toggle {
+      display: inline-flex;
+      background: #0d1526;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px 14px;
+      overflow: hidden;
     }
-    .kpi .label { font-size: 0.76rem; color: var(--muted); }
-    .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 1120px) {
-      .charts-grid { grid-template-columns: 1fr; }
-    }
-    .chart-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .chart-box h3 {
-      margin: 0 0 8px;
-      font-size: 0.94rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.74rem;
+    .lang-toggle button {
+      background: transparent;
       color: var(--muted);
-      margin-top: 6px;
-    }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-    svg { width: 100%; height: 220px; display: block; }
-    .section-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-    .section-card h3 { margin: 0 0 10px; font-size: 0.98rem; color: var(--accent); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th, td {
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: top;
-    }
-    th { color: var(--muted); font-weight: 600; background: #0f172a; }
-    .tag {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      background: #334155;
-    }
-    .tag.trauma { background: #7f1d1d; color: #fecaca; }
-    .tag.truce { background: #064e3b; color: #a7f3d0; }
-    .glossary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .glossary-item {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-radius: 0;
+      padding: 7px 11px;
       font-size: 0.8rem;
     }
-    .glossary-item strong { color: var(--accent); display: block; margin-bottom: 4px; }
-    .hidden { display: none; }
+    .lang-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .source-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .src-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      color: #cbd5e1;
+    }
+    .src-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .hint { font-size: 0.79rem; color: var(--muted); }
+    .alert-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 800px) {
+      .alert-grid { grid-template-columns: 1fr; }
+    }
+    .alert-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .alert-card.HIGH { border-left-color: var(--amber); }
+    .alert-card.LOW { border-left-color: var(--green); }
+    .alert-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #23324f;
+      color: var(--blue);
+    }
+    .pill.high { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+    .pill.danger { background: rgba(248, 113, 113, 0.18); color: var(--red); }
+    .pill.low { background: rgba(52, 211, 153, 0.15); color: var(--green); }
+    .prob-big { font-size: 1.45rem; font-weight: 800; }
+    .alert-title { font-size: 0.96rem; font-weight: 700; color: #fff; line-height: 1.45; }
+    .lens-box {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      color: #dbeafe;
+    }
+    .action-pair { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: #e2e8f0; }
+    .action-pair .do-line b { color: var(--green); }
+    .action-pair .dont-line b { color: var(--red); }
+    .alert-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+    .pulse-wrap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .pulse-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .pulse-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 840px) { .pulse-grid { grid-template-columns: repeat(2, 1fr); } }
+    .pulse-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pulse-card:hover { border-color: var(--blue); background: var(--card-hover); }
+    .pulse-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 700; }
+    .pulse-nick { font-size: 0.76rem; color: var(--blue); font-weight: 600; }
+    .pulse-act { font-size: 0.76rem; color: #cbd5e1; line-height: 1.45; }
+
+    /* Section 2: Event Inquiry */
+    .ask-box { display: flex; flex-direction: column; gap: 12px; }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      line-height: 1.55;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--blue); }
+    .ask-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input[type="text"], input[type="password"] {
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+    .examples { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .ex-chip {
+      background: #17233b;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.77rem;
+      cursor: pointer;
+    }
+    .ex-chip:hover { border-color: var(--blue); color: #fff; }
+    details.llm-drawer {
+      background: #0d1526;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.8rem;
+    }
+    details.llm-drawer summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+      user-select: none;
+    }
+    .llm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 760px) { .llm-grid { grid-template-columns: 1fr; } }
+
+    .result-box {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid #2b4570;
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .result-box.visible { display: flex; }
+    .res-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .res-prob { font-size: 1.85rem; font-weight: 800; line-height: 1.1; text-align: right; }
+    .nerve-banner {
+      background: rgba(251, 191, 36, 0.09);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      color: #fef3c7;
+    }
+    .nerve-banner.danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.4); color: #fee2e2; }
+    .nerve-banner.calm { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.32); color: #d1fae5; }
+    .do-dont-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 740px) { .do-dont-grid { grid-template-columns: 1fr; } }
+    .do-card, .dont-card {
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .do-card { border-top: 3px solid var(--green); }
+    .dont-card { border-top: 3px solid var(--red); }
+    .do-card h3, .dont-card h3 { margin: 0 0 8px; font-size: 0.88rem; }
+    .do-card ul, .dont-card ul {
+      margin: 0; padding-left: 18px; font-size: 0.84rem; color: #e2e8f0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .action-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 760px) { .action-grid { grid-template-columns: repeat(2, 1fr); } }
+    .action-item { background: #0d1526; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .action-item .lbl { font-size: 0.76rem; color: var(--muted); }
+    .action-item .val { font-size: 1.05rem; font-weight: 700; margin: 4px 0 6px; }
+    .bar-track { width: 100%; height: 6px; background: #17233b; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .state-strip {
+      display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: #cbd5e1;
+      background: #0d1526; border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px;
+    }
+    .reason-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; color: #e2e8f0; }
+    .cascade-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 760px) { .cascade-row { grid-template-columns: repeat(2, 1fr); } }
+    .cascade-card { background: #0d1526; border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 0.77rem; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>国家性格交互推演沙盘 · 中国（ISTJ 控制回避型严父）</h1>
-      <div class="sub">四层控制论闭环：性格基线 × 政体潮汐 × 环境变量 → 4D行动 → 世界反馈 → 信用与性格慢演化</div>
-    </div>
-    <div class="header-actions">
-      <button class="secondary" onclick="applyPreset('baseline')">预设：紧平衡常态</button>
-      <button class="secondary" style="background:#047857" onclick="applyPreset('wealthy')">预设：经济宽裕期</button>
-      <button class="warn" onclick="applyPreset('phoenix_squeeze')">预设：高承压与非对称汲取</button>
-      <button class="danger" onclick="applyPreset('tech_war')">预设：极限芯片+关税卡脖子</button>
-      <button class="secondary" style="background:#4338ca" onclick="toggleValidation()">🔬 历史回测 A/B 验证</button>
-      <button class="secondary" style="background:#0f766e" onclick="toggleEvolution()">🧬 自动递归进化轨迹</button>
-      <button class="secondary" style="background:#9a3412" onclick="toggleChinaVerify()">🇨🇳 中国 47 年 25 事件校验</button>
-      <button class="secondary" style="background:#1e40af" onclick="toggleUsaVerify()">🇺🇸 美国 45 年 18 事件校验</button>
-      <button class="secondary" style="background:#7e22ce" onclick="toggleBilateral()">🇨🇳↔🇺🇸 中美双脑动态博弈 (v2.0)</button>
-      <button class="secondary" style="background:#1d4ed8" onclick="toggleObjectiveTest()">📊 纯客观硬数据验证</button>
-      <button class="secondary" onclick="toggleGlossary()">📖 专有名词大白话词典</button>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 id="t-title">国家性格预测台</h1>
+        <div class="sub" id="t-sub">用国家性格画像 + 实时现实压力，直白判断各国下一步怎么出牌</div>
+      </div>
+      <div class="hdr-actions">
+        <div class="lang-toggle">
+          <button id="btn-lang-zh" class="active" onclick="setLang('zh')">中文</button>
+          <button id="btn-lang-en" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="ghost" id="btn-refresh" onclick="loadAlerts(true)">🔄 更新最新数据</button>
+      </div>
     </div>
   </header>
 
-  <div class="layout">
-    <aside>
-      <div class="group-title">一、精细化外部与内部冲击输入</div>
+  <main>
+    <div class="source-strip" id="source-strip"><span>Loading...</span></div>
 
-      <div class="control">
-        <div class="control-top"><span>外部惩罚性关税冲击</span><span class="control-val" id="val-tariff">0%</span></div>
-        <input type="range" id="tariff_shock" min="0" max="100" step="5" value="0" oninput="onSliderChange()" />
-        <div class="hint">模拟对手突然加征高额关税：推高外部压力、直接压低外需出口景气。</div>
+    <!-- Feature 1: Trusted-Source Personality Alerts -->
+    <section class="section">
+      <div class="section-head">
+        <h2 id="t-sec1">📡 1. 近期形势提醒（按国家性格看接下来会怎么做）</h2>
+        <span class="hint" id="alerts-updated"></span>
       </div>
+      <div class="alert-grid" id="alerts-grid"></div>
 
-      <div class="control">
-        <div class="control-top"><span>高端芯片 / 核心技术断供</span><span class="control-val" id="val-tech">0%</span></div>
-        <input type="range" id="tech_embargo" min="0" max="100" step="5" value="0" oninput="onSliderChange()" />
-        <div class="hint">≥50% 将直接触发“卡脖子创伤红线”，强力激活举国备胎动员与稀土反制。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>地缘安全 / 周边摩擦升级</span><span class="control-val" id="val-geo">0%</span></div>
-        <input type="range" id="geopolitical_friction" min="0" max="100" step="5" value="0" oninput="onSliderChange()" />
-        <div class="hint">模拟海域/边境安全摩擦（≥70% 同样触发安全红线警报）。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>全球经济外需波动</span><span class="control-val" id="val-demand">0%</span></div>
-        <input type="range" id="global_demand_shift" min="-50" max="50" step="5" value="0" oninput="onSliderChange()" />
-        <div class="hint">负值=欧美衰退外需萎缩；正值=全球消费复苏拉动出口。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>内部青年就业与地方化债压力</span><span class="control-val" id="val-dom">0%</span></div>
-        <input type="range" id="domestic_stress_shock" min="-30" max="60" step="5" value="0" oninput="onSliderChange()" />
-        <div class="hint">大白话：真实内部痛感。冲得太高时，严父会触发“疲劳刹车”转而松绑保经济。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>冲击发生季度 (Q1=2026Q2)</span><span class="control-val" id="val-start">2026Q3</span></div>
-        <input type="range" id="start_quarter" min="1" max="16" step="1" value="2" oninput="onSliderChange()" />
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>冲击持续季度数</span><span class="control-val" id="val-dur">1 季</span></div>
-        <input type="range" id="duration_quarters" min="1" max="8" step="1" value="1" oninput="onSliderChange()" />
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>距离关键政治节点月数 (Δt)</span><span class="control-val" id="val-dt">18 月</span></div>
-        <input type="range" id="months_to_cycle_node" min="0" max="54" step="3" value="18" oninput="onSliderChange()" />
-        <div class="hint">越接近 0，政体潮汐越强，越倾向安全优先与防风险零容错。</div>
-      </div>
-
-      <div class="group-title">二、科学经济压力引擎（ESI）</div>
-
-      <div class="control">
-        <div class="control-top"><span>初始合成经济压力指数 ESI</span><span class="control-val" id="val-esi">0.45</span></div>
-        <div class="hint">前景理论参照点 = 0.45；低于 0.45 为宽裕态，高于 0.45 进入焦虑与稀缺态。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>民生痛苦指数 (就业+物价体感)</span><span class="control-val" id="val-misery">0.42</span></div>
-        <input type="range" id="misery_index" min="0.10" max="0.95" step="0.02" value="0.42" oninput="onSliderChange()" />
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>全社会偿债负担率 (BIS DSR)</span><span class="control-val" id="val-dsr">0.48</span></div>
-        <input type="range" id="debt_service_ratio" min="0.15" max="0.95" step="0.02" value="0.48" oninput="onSliderChange()" />
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>财政余粮紧缩度 (Fiscal Tightness)</span><span class="control-val" id="val-fiscal">0.46</span></div>
-        <input type="range" id="fiscal_tightness" min="0.10" max="0.95" step="0.02" value="0.46" oninput="onSliderChange()" />
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>资产预期拖累 (房产/权益下跌)</span><span class="control-val" id="val-asset">0.45</span></div>
-        <input type="range" id="asset_wealth_drag" min="0.10" max="0.95" step="0.02" value="0.45" oninput="onSliderChange()" />
-      </div>
-
-      <div class="group-title">三、性格基线与信号—汲取结构参数</div>
-
-      <div class="control">
-        <div class="control-top"><span>补偿性地位信号偏置 (status_signaling_bias)</span><span class="control-val" id="val-facebias">0.70</span></div>
-        <input type="range" id="status_signaling_bias" min="0.05" max="1.00" step="0.02" value="0.70" oninput="onSliderChange()" />
-        <div class="hint">Spence/Sivanathan 理论：经济趋紧时为防挤兑维持对外威望信号、向内部消化成本的倾向（美仅约0.22）。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>经济压力敏度 (scarcity_sensitivity)</span><span class="control-val" id="val-scarcity">0.65</span></div>
-        <input type="range" id="scarcity_sensitivity" min="0.10" max="1.00" step="0.02" value="0.65" oninput="onSliderChange()" />
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>开放性 O (Openness)</span><span class="control-val" id="val-o">0.42</span></div>
-        <input type="range" id="openness" min="0.20" max="0.80" step="0.02" value="0.42" oninput="onSliderChange()" />
-        <div class="hint">越低越重传统先例与自主，越高越愿靠市场开放和试错换增长。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>尽责性 C (Conscientiousness)</span><span class="control-val" id="val-c">0.88</span></div>
-        <input type="range" id="conscientiousness" min="0.50" max="0.98" step="0.02" value="0.88" oninput="onSliderChange()" />
-        <div class="hint">越高代表五年规划执行力与风险管控冲动越强。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>危机敏感度 N (Neuroticism)</span><span class="control-val" id="val-n">0.72</span></div>
-        <input type="range" id="neuroticism" min="0.40" max="0.95" step="0.02" value="0.72" oninput="onSliderChange()" />
-        <div class="hint">安全警报灵敏度：越高面对外部威胁反击越激烈。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>政体潮汐振幅 α</span><span class="control-val" id="val-alpha">0.35</span></div>
-        <input type="range" id="alpha" min="0.10" max="0.80" step="0.05" value="0.35" oninput="onSliderChange()" />
-        <div class="hint">政治节点临近时的“荷尔蒙放大倍数”（美国约0.72，新加坡约0.15）。</div>
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>内部压力敏度 β</span><span class="control-val" id="val-beta">0.78</span></div>
-        <input type="range" id="beta_stress" min="0.30" max="1.00" step="0.02" value="0.78" oninput="onSliderChange()" />
-      </div>
-
-      <div class="control">
-        <div class="control-top"><span>外部冲击敏度 γ</span><span class="control-val" id="val-gamma">0.68</span></div>
-        <input type="range" id="gamma_external" min="0.30" max="1.00" step="0.02" value="0.68" oninput="onSliderChange()" />
-      </div>
-    </aside>
-
-    <main>
-      <div id="glossary-box" class="section-card hidden">
-        <h3>📖 模型专有名词“大白话词典”</h3>
-        <div class="glossary-grid">
-          <div class="glossary-item"><strong>1. OCEAN 大五人格（O / C / E / A / N）</strong>把国家当人看：<b>O开放性</b>=爱不爱折腾新规则；<b>C尽责性</b>=守不守五年规划与纪律；<b>E外向性</b>=爱不爱满世界刷存在感；<b>A宜人性</b>=喜不喜欢一团和气妥协；<b>N危机敏感度</b>=安全警报器多容易响。</div>
-          <div class="glossary-item"><strong>2. 内外双轨信用（Cr_ext vs Cr_int）</strong>国家有两本账：<b>外显信用 Cr_ext</b> 是给老外看的条约/评级面子；<b>内隐信用 Cr_int</b> 是国内就业、治安、供电基建的真实兜底力。两本账打架时，所有国家都先保国内。</div>
-          <div class="glossary-item"><strong>3. 政体潮汐（Polity Tide / M_cycle）</strong>选举或五年考核倒计时一逼近（Δt 变小），国家就会像涨潮或荷尔蒙上升一样变得短视、强硬、零容错；振幅 <b>α</b> 越大，考前折腾越狠。</div>
-          <div class="glossary-item"><strong>4. 代理指标（Proxy Stress Indicators）</strong>绕开美颜统计局，直接盯真正不撒谎的硬信号（青年就业、城投债务现金流、工业用电量）。</div>
-          <div class="glossary-item"><strong>5. 疲劳刹车（Exhaustion Brake）</strong>严父平时爱管事，但如果把内部就业和财政憋到极限，继续硬管会砸烂内隐信用，模型会自动踩下“管控刹车”、被迫加大务实松绑。</div>
-          <div class="glossary-item"><strong>6. 对手物理痛感与休战（Counterpart Pain）</strong>我方打出去的稀土/供应链反制不会白打，会让对手肉疼；当痛感跨过阈值（0.62），对手被迫眨眼，压力反而回落进入休战窗口。</div>
-          <div class="glossary-item"><strong>7. 性格慢演化 vs 洋葱剥皮归因</strong>短期环境波动只改“动作”不改“性格”；只有多年长期成败结果才会把 O/C/N 慢慢拉偏一点点（且每次最多微调 ≤10%，防止把短期噪音当性格改变）。</div>
-          <div class="glossary-item"><strong>8. Brier Score（布里尔分数）</strong>用来打分“模型猜得准不准”的尺子：<b>0 分=神准</b>，<b>0.25 分=瞎猜硬币</b>。历史回测越低说明归因学习越有效。</div>
-          <div class="glossary-item"><strong>9. 经济压力指数（ESI）与稀缺心态</strong>由改良民生痛苦度、BIS 偿债负担率 DSR、财政紧缩度、资产预期拖累 4 个客观宏观测度加权合成。高于 0.45 参照点触发前景理论“2 倍损失厌恶”，拉高表观焦虑 N、挤压长远容错 O，并施加财政预算刹车。</div>
-          <div class="glossary-item"><strong>10. 补偿性地位信号与非对称汲取（Signaling-Fundamentals Divergence）</strong>结合 Spence 高成本信号博弈与 Selectorate 选择体理论：地位敏感且内部汲取耐受度高的政体，在趋紧时反而维持对外战略示范信号（防挤兑），同时将成本压给内部消化。当<b>真实缓冲垫</b>跌破 0.34 阈值时，触发 Drazen-Grilli 危机倒逼改革机制。</div>
+      <div class="pulse-wrap">
+        <div class="pulse-head">
+          <span id="t-pulse-head">🌍 主要国家当下脾气与动作倾向（点击任一国家可直接问询）</span>
+          <span class="hint" id="t-pulse-sub">基于各国性格画像与最新通胀、汇率和换届节奏</span>
         </div>
+        <div class="pulse-grid" id="pulse-grid"></div>
+      </div>
+    </section>
+
+    <!-- Feature 2: Event Inquiry -->
+    <section class="section" id="ask-section">
+      <div class="section-head">
+        <h2 id="t-sec2">🔎 2. 输入你想问询的事件，看它会怎么做</h2>
+        <span class="hint" id="t-sec2-sub">输入任何突发新闻或假设情景，系统按对象国性格与当下家底给出具体动作预测</span>
       </div>
 
-      <div class="section-card" style="border-color:#0284c7;">
-        <h3 style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <span>⚡ 实时热点抓取 &amp; 黑天鹅事件响应预测器（中国 ISTJ 性格因果归因）</span>
-          <button style="background:#0284c7;" onclick="loadLiveFeeds()">🔄 抓取最新实时数据与热点新闻</button>
-        </h3>
-        <div id="live-status" class="hint" style="margin-bottom:8px;">默认接入最新 2026 基准状态；点击右侧按钮可在本地联网环境中实时抓取 FRED / Yahoo / WorldBank 指标与 Google News 热点。</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <input id="event-input" type="text" placeholder="输入任何突发事件或黑天鹅，例如：美国突然全面断供高端AI芯片并加征80%关税" style="flex:1;min-width:260px;padding:8px 10px;border-radius:6px;border:1px solid var(--border);background:#0f172a;color:var(--text);font-size:0.88rem;" />
-          <button style="background:#dc2626;" onclick="predictEventReaction()">🔮 预测反应与性格归因</button>
-        </div>
-        <div id="live-news-list" class="hidden" style="margin-bottom:12px;"></div>
-        <div id="event-result" class="hidden" style="background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:12px;"></div>
-      </div>
+      <div class="ask-box">
+        <textarea id="event-input"></textarea>
 
-      <div id="bilateral-box" class="section-card hidden" style="border-color:#9333ea;">
-        <h3 style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <span>🇨🇳↔🇺🇸 中美双脑闭环博弈引擎（CHN ISTJ ↔ USA ENTP · 4 大全球共享物理池）</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="secondary" onclick="loadBilateral('baseline_election_wave')">自然选举周期</button>
-            <button class="danger" onclick="loadBilateral('us_tech_tariff_blitz')">美方选前芯片+关税突袭</button>
-            <button class="warn" onclick="loadBilateral('global_recession_crash')">全球衰退与美股暴跌</button>
-            <button class="secondary" style="background:#0f766e;" onclick="toggleBilateralBacktest()">🔎 2018–2025双边历史回放校验</button>
-            <button class="secondary" style="background:#be123c;" onclick="toggleStrictBlind()">🧪 零剧透连续32季真盲测</button>
-            <button class="secondary" style="background:#7c3aed;" onclick="toggleWalkforward100()">📈 100季滚动盲测+显著性检验</button>
+        <div class="ask-controls">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label class="hint" for="country-select" id="t-country-lbl">要看哪个国家的反应：</label>
+            <select id="country-select"></select>
           </div>
-        </h3>
-        <div id="bi-bt-box" class="hidden" style="background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;"></div>
-        <div id="strict-blind-box" class="hidden" style="background:#0f172a;border:1px solid #be123c;border-radius:8px;padding:10px;margin-bottom:12px;"></div>
-        <div id="wf100-box" class="hidden" style="background:#0f172a;border:1px solid #7c3aed;border-radius:8px;padding:10px;margin-bottom:12px;"></div>
-        <div id="bilateral-summary" class="hint" style="margin-bottom:10px;">正在运行中美双脑闭环博弈...</div>
-        <div class="charts-grid" style="margin-bottom:12px;">
-          <div class="chart-box">
-            <h3>双脑对抗与休战涌现：美关税(红) / 中反制(橙) / 美交易(蓝) / 中开放(绿)</h3>
-            <svg id="chart-bi-act" viewBox="0 0 520 200"></svg>
+          <button id="btn-ask" onclick="submitInquiry()">推演它会怎么做</button>
+        </div>
+
+        <div class="examples" id="examples-row"></div>
+
+        <!-- Optional LLM Enhancer Drawer (Collapsed by default, zero required dependency!) -->
+        <details class="llm-drawer">
+          <summary id="t-llm-summary">✨ 可选接入大模型增强（不填也能 100% 离线运行；填后复杂长句理解与分析更贴合）</summary>
+          <div class="hint" id="t-llm-hint" style="margin-top:6px;">
+            核心概率和性格计算仍 100% 由本地模型完成；大模型仅在“读懂复杂长句”和“润色人话动作解读”时辅助。密钥仅存当前浏览器会话，不写入硬盘。兼容 OpenAI / DeepSeek / Gemini / 本地 Ollama。
           </div>
-          <div class="chart-box">
-            <h3>共享全球物理池：矿产通胀痛感(紫) / 东亚紧张度(红) / 全球贸易需求(绿)</h3>
-            <svg id="chart-bi-pool" viewBox="0 0 520 200"></svg>
+          <div class="llm-grid">
+            <input id="llm-base-url" type="text" placeholder="Base URL (如 https://api.openai.com/v1 或 http://127.0.0.1:11434/v1)" />
+            <input id="llm-model" type="text" placeholder="Model (如 gpt-4o-mini / deepseek-chat / qwen2.5)" />
+            <input id="llm-api-key" type="password" placeholder="API Key (本地 Ollama 可留空)" />
           </div>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>季度</th>
-                <th>美国 ENTP (选期 / 关税 / 交易 / 痛感)</th>
-                <th>中国 ISTJ (反制 / 开放 / 缓冲垫)</th>
-                <th>全球池 (矿痛 / 美元紧 / 紧张)</th>
-                <th>涌现博弈态</th>
-              </tr>
-            </thead>
-            <tbody id="bi-body"></tbody>
-          </table>
-        </div>
+        </details>
       </div>
 
-      <div id="usa-verify-box" class="section-card hidden" style="border-color:#2563eb;">
-        <h3>🇺🇸 美国（ENTP 规则重塑型创业狂）45 年纯客观硬数据校验（1981–2025 共 18 件抉择）</h3>
-        <div id="usa-verify-summary" class="hint" style="margin-bottom:10px;">正在加载美国 18 事件客观回测...</div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>历史抉择 (1981–2025)</th>
-                <th>实际</th>
-                <th>大选潮汐 / ESI / 熔断</th>
-                <th>预测概率</th>
-                <th>判定</th>
-              </tr>
-            </thead>
-            <tbody id="usa-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="objective-box" class="section-card hidden">
-        <h3>📊 纯客观公开硬数据水管校验（1998–2025 共 19 期，零人肉打分 + 理智熔断劫持测试）</h3>
-        <div id="objective-summary" class="hint" style="margin-bottom:10px;">正在加载客观硬数据清洗与模型对比...</div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>历史决策</th>
-                <th>实际</th>
-                <th>客观水管 ESI / 缓冲 / 利差抽血</th>
-                <th>理智熔断强度</th>
-                <th>模型预测概率</th>
-                <th>判定</th>
-              </tr>
-            </thead>
-            <tbody id="obj-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="china-verify-box" class="section-card hidden">
-        <h3>🇨🇳 中国单一模型 47 年可证真历史校验（1978–2025 共 25 件决策 vs 去性格零假设）</h3>
-        <div id="china-verify-summary" class="hint" style="margin-bottom:10px;">正在加载 25 事件全周期校验...</div>
-        <div style="overflow-x:auto;margin-bottom:14px;">
-          <table>
-            <thead>
-              <tr>
-                <th>校验阶段（逐层加入外部黑箱与经济机制）</th>
-                <th>Brier Score</th>
-                <th>Log-Loss</th>
-                <th>4D 动作 RMSE</th>
-                <th>命中率</th>
-              </tr>
-            </thead>
-            <tbody id="cv-stages-body"></tbody>
-          </table>
-        </div>
-        <div style="overflow-x:auto;margin-bottom:14px;">
-          <table>
-            <thead>
-              <tr>
-                <th>中国核心参数</th>
-                <th>原著先验</th>
-                <th>47年历史贝叶斯校准后 (≤10%)</th>
-                <th>检验结论</th>
-              </tr>
-            </thead>
-            <tbody id="cv-param-body"></tbody>
-          </table>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>历史决策 (1978–2025)</th>
-                <th>实际选择</th>
-                <th>模型预测概率</th>
-                <th>判定</th>
-                <th>Brier</th>
-                <th>4D实际 [管/动/反/开]</th>
-                <th>4D预测 [管/动/反/开]</th>
-              </tr>
-            </thead>
-            <tbody id="cv-events-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="evolution-box" class="section-card hidden">
-        <h3>🧬 跨国 28 期样本 · 自动递归扩参与样本外门控淘汰轨迹（Walk-Forward OOS）</h3>
-        <div id="evolution-summary" class="hint" style="margin-bottom:10px;">正在运行自动递归进化引擎...</div>
-        <div class="chart-box" style="margin-bottom:12px;">
-          <h3>样本外误差收敛曲线：OOS Brier（红）与 4D 动作 RMSE（蓝）</h3>
-          <svg id="chart-evo" viewBox="0 0 520 200"></svg>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>轮次与门控结论</th>
-                <th>引入的科学理论与参数</th>
-                <th>OOS Brier (净改善)</th>
-                <th>4D 动作 RMSE (净改善)</th>
-                <th>命中率</th>
-                <th>当前剩余最大误差 Top-3</th>
-              </tr>
-            </thead>
-            <tbody id="evo-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="validation-box" class="section-card hidden">
-        <h3>🔬 1998–2025 历史回测 A/B 消融验证与样本外盲测（检验新参数是否真正提升解释力）</h3>
-        <div id="validation-summary" class="hint" style="margin-bottom:10px;">正在加载历史验证数据...</div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>历史节点</th>
-                <th>实际决策</th>
-                <th>旧模型事前预测 (无ESI)</th>
-                <th>新模型事前预测 (含ESI与缓冲垫)</th>
-                <th>Brier 误差净改善</th>
-                <th>归因层级</th>
-              </tr>
-            </thead>
-            <tbody id="val-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi"><div class="label">平均经济压力 ESI</div><div class="val" id="kpi-esi">-</div></div>
-        <div class="kpi"><div class="label">最大信号—基本面背离</div><div class="val" id="kpi-scissors">-</div></div>
-        <div class="kpi"><div class="label">最低真实缓冲垫 (阈值0.34)</div><div class="val" id="kpi-cushion">-</div></div>
-        <div class="kpi"><div class="label">期末基线 O / N</div><div class="val" id="kpi-on">-</div></div>
-        <div class="kpi"><div class="label">平均安全收益</div><div class="val" id="kpi-sec">-</div></div>
-        <div class="kpi"><div class="label">平均经济健康度</div><div class="val" id="kpi-eco">-</div></div>
-      </div>
-
-      <div class="charts-grid">
-        <div class="chart-box">
-          <h3>1. 外部围堵压力 vs 经济压力 ESI vs 对手痛感</h3>
-          <svg id="chart-env" viewBox="0 0 520 220"></svg>
-          <div class="legend">
-            <span><i class="dot" style="background:#f87171"></i>外部围堵压力</span>
-            <span><i class="dot" style="background:#fbbf24"></i>经济压力 ESI</span>
-            <span><i class="dot" style="background:#a78bfa"></i>对手痛感 (虚线0.62=休战阈值)</span>
-          </div>
-        </div>
-
-        <div class="chart-box">
-          <h3>2. 4D 动作 + 补偿性对外信号 / 对内汲取</h3>
-          <svg id="chart-act" viewBox="0 0 520 220"></svg>
-          <div class="legend">
-            <span><i class="dot" style="background:#f87171"></i>对外反制</span>
-            <span><i class="dot" style="background:#fbbf24"></i>补偿性对外信号</span>
-            <span><i class="dot" style="background:#38bdf8"></i>非对称对内汲取</span>
-            <span><i class="dot" style="background:#34d399"></i>务实开放松绑</span>
-          </div>
-        </div>
-
-        <div class="chart-box">
-          <h3>3. 信号—基本面背离度演化 (0–100)</h3>
-          <svg id="chart-cred" viewBox="0 0 520 220"></svg>
-          <div class="legend">
-            <span><i class="dot" style="background:#fbbf24"></i>前台叙事信号 (Cr_face)</span>
-            <span><i class="dot" style="background:#34d399"></i>真实部门缓冲垫×100 (红线=34)</span>
-            <span><i class="dot" style="background:#38bdf8"></i>外显规则信用 Cr_ext</span>
-          </div>
-        </div>
-
-        <div class="chart-box">
-          <h3>4. 经济压力挤压下的“表观性格”实时相移</h3>
-          <svg id="chart-trait" viewBox="0 0 520 220"></svg>
-          <div class="legend">
-            <span><i class="dot" style="background:#f87171"></i>表观焦虑 N_eff</span>
-            <span><i class="dot" style="background:#fb7185"></i>基线 N (参照)</span>
-            <span><i class="dot" style="background:#34d399"></i>表观开放 O_eff</span>
-            <span><i class="dot" style="background:#38bdf8"></i>综合净收益</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-card">
-        <h3>逐季闭环推理日志（经济压力 → 表观性格偏移 → 信号与汲取分化 → 归因复盘）</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>季度</th>
-                <th>外压 / ESI / 痛感</th>
-                <th>表观N / 表观O</th>
-                <th>信号 / 缓冲 / 汲取 / 外示</th>
-                <th>反制 / 动员 / 开放</th>
-                <th>归因层级与白话解释</th>
-              </tr>
-            </thead>
-            <tbody id="log-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
-  </div>
+      <div class="result-box" id="result-box"></div>
+    </section>
+  </main>
 
   <script>
-    const FIELDS = [
-      'tariff_shock', 'tech_embargo', 'geopolitical_friction', 'global_demand_shift',
-      'domestic_stress_shock', 'start_quarter', 'duration_quarters', 'months_to_cycle_node',
-      'misery_index', 'debt_service_ratio', 'fiscal_tightness', 'asset_wealth_drag',
-      'status_signaling_bias', 'scarcity_sensitivity',
-      'openness', 'conscientiousness', 'neuroticism', 'alpha', 'beta_stress', 'gamma_external'
-    ];
+    const API_BASE = location.protocol === 'file:' ? 'http://127.0.0.1:8765' : '';
+    let currentLang = localStorage.getItem('sp_lang') || 'zh';
+    let lastInquiryPayload = null;
 
-    function qLabel(qIdx) {
-      const y = 2026 + Math.floor(qIdx / 4);
-      const q = (qIdx % 4) + 1;
-      return `${y}Q${q}`;
+    const I18N = {
+      zh: {
+        title: '国家性格预测台',
+        sub: '用国家性格画像 + 实时现实压力，直白判断各国下一步怎么出牌',
+        refresh: '🔄 更新最新数据',
+        refreshing: '正在更新外部数据（约15秒）...',
+        loading: '加载中...',
+        srcPrefix: '近期可信数据来源：',
+        updated: '数据更新时间：',
+        sec1: '📡 1. 近期形势提醒（按国家性格看接下来会怎么做）',
+        lensLabel: '🧠 性格怎么看：',
+        doLabel: '✔ 预计会做：',
+        dontLabel: '✘ 大概率不做：',
+        pulseHead: '🌍 主要国家当下脾气与动作倾向（点击任一国家可直接问询）',
+        pulseSub: '基于各国性格画像与最新通胀、汇率和换届节奏',
+        personaPrefix: '性格：',
+        inflationWord: '通胀',
+        cycleWord: '距大选/大会约',
+        monthWord: '个月',
+        sec2: '🔎 2. 输入你想问询的事件，看它会怎么做',
+        sec2Sub: '输入任何突发新闻或假设情景，系统按对象国性格与当下家底给出具体动作预测',
+        placeholder: '直接用大白话输入你想问的事情，比如：如果美国对华半导体加征 80% 关税并断供芯片，中国会怎么反应？或：俄罗斯再遭新一轮能源制裁会服软吗？',
+        countryLbl: '要看哪个国家的反应：',
+        btnAsk: '推演它会怎么做',
+        btnAsking: '按性格推演中...',
+        tryLbl: '快速试试：',
+        llmSummary: '✨ 可选接入大模型增强（不填也能 100% 离线运行；填后复杂长句理解与分析更贴合）',
+        llmHint: '核心概率和性格计算仍 100% 由本地模型完成；大模型仅在“读懂复杂长句”和“润色人话动作解读”时辅助。密钥仅存当前浏览器内存，不落盘。兼容 OpenAI / DeepSeek / Gemini / 本地 Ollama。',
+        countries: [
+          ['AUTO', '自动识别国家（默认看中国）'],
+          ['CHN', '中国 · 保守严父型'],
+          ['USA', '美国 · 掀桌创业狂型'],
+          ['RUS', '俄罗斯 · 偏执硬汉型'],
+          ['DEU', '德国 · 规则工程师型'],
+          ['JPN', '日本 · 谨慎完美主义型'],
+          ['GBR', '英国 · 离岸精算师型'],
+          ['IND', '印度 · 乐观套利者型'],
+          ['SGP', '新加坡 · 生存型CEO'],
+        ],
+        examples: [
+          ['美国断供芯片 + 80%关税', '美国宣布全面断供AI算力芯片并加征80%关税', 'CHN'],
+          ['中美达成降税休战协议', '中美达成阶段性关税降税休战协议并扩大免签', 'CHN'],
+          ['油价飙升推高美国通胀', '中东霍尔木兹海峡航运受阻推高国际油价和美国通胀', 'USA'],
+          ['俄罗斯再遭能源制裁', '俄罗斯遭遇新一轮能源制裁与卢布大幅贬值', 'RUS'],
+          ['日本央行超预期加息', '日本央行超预期加息叠加日元剧烈震荡', 'JPN'],
+        ],
+        redlineHit: '⚠️ 踩中死穴红线',
+        redlineSafe: '未踩死穴红线',
+        taglinePrefix: '性格底色：',
+        probLbl: '采取强硬姿态的概率',
+        probBefore: '遇事前原本',
+        nerveLbl: '🧠 这件事戳中了它哪根神经：',
+        doHead: '✔ 按这个性格，它大概率会怎么做',
+        dontHead: '✘ 按这个性格，它大概率不会做什么',
+        fourHead: '🎯 四个方向的出牌力度（括号为遇事后的变化）',
+        dims: [
+          ['external_counterstrike', '对外硬碰硬反制', '#f87171'],
+          ['industrial_mobilization', '集中资源搞自主替代', '#a78bfa'],
+          ['domestic_control', '对内收紧秩序风控', '#38bdf8'],
+          ['tactical_openness', '务实谈生意 / 松绑', '#34d399'],
+        ],
+        whyHead: '💬 为什么按性格会这样选？',
+        futureHead: '⏳ 接下来 4 个季度的大致走势',
+        qLabel: (i) => `未来第 ${i} 季度`,
+        tones: ['偏强硬反制', '转向务实缓和', '边扛边谈拉锯'],
+        qSub: (h, o) => `反制倾向 ${h}% · 务实开放 ${o}%`,
+        engineLocal: '纯本地引擎（0大模型依赖）',
+        engineLlm: (m) => `本地计算核 + 大模型润色 (${m})`,
+        alertEmpty: '请先输入想问询的事件',
+      },
+      en: {
+        title: 'State Personas Forecast Desk',
+        sub: 'Plain-language national behavior predictions driven by personality profiles & live real-world pressures',
+        refresh: '🔄 Refresh Live Data',
+        refreshing: 'Fetching live data (~15s)...',
+        loading: 'Loading...',
+        srcPrefix: 'Trusted Live Inputs: ',
+        updated: 'Last synced: ',
+        sec1: '📡 1. Current Outlook Alerts (What Nations Are Likely to Do Next)',
+        lensLabel: '🧠 Personality Lens: ',
+        doLabel: '✔ Likely Moves: ',
+        dontLabel: '✘ Unlikely Moves: ',
+        pulseHead: '🌍 Major Powers: Current Mood & Action Tendencies (Click Any Country to Ask)',
+        pulseSub: 'Based on national personality profiles, latest inflation, currency, and election clocks',
+        personaPrefix: 'Archetype: ',
+        inflationWord: 'Inflation',
+        cycleWord: 'Next election/congress ~',
+        monthWord: 'mo',
+        sec2: '🔎 2. Ask About Any Event — Predict What They Will Do',
+        sec2Sub: 'Type any breaking headline or what-if scenario to see how the target nation is likely to react',
+        placeholder: 'Describe any real or hypothetical event in plain English, e.g.: The US imposes an 80% tariff and total AI chip ban on China; or: Russia faces fresh energy sanctions and ruble depreciation...',
+        countryLbl: 'Target nation:',
+        btnAsk: 'Predict Their Moves',
+        btnAsking: 'Analyzing personality & pressures...',
+        tryLbl: 'Try examples:',
+        llmSummary: '✨ Optional LLM Enhancer (Works 100% offline without a key; add a key for richer complex-event analysis)',
+        llmHint: 'Probabilities and red-line triggers are ALWAYS computed by the local deterministic model; the optional LLM only parses nuanced sentences and tailors plain-language explanations. Keys stay in browser memory only. Works with OpenAI / DeepSeek / Gemini / local Ollama.',
+        countries: [
+          ['AUTO', 'Auto-detect country (defaults to China)'],
+          ['CHN', 'China · Conservative Patriarch'],
+          ['USA', 'United States · Rule-Breaking Entrepreneur'],
+          ['RUS', 'Russia · Paranoid Hardliner'],
+          ['DEU', 'Germany · Rule-Bound Engineer'],
+          ['JPN', 'Japan · Cautious Perfectionist'],
+          ['GBR', 'United Kingdom · Offshore Actuary'],
+          ['IND', 'India · Optimistic Arbitrageur'],
+          ['SGP', 'Singapore · Survival CEO'],
+        ],
+        examples: [
+          ['80% US tariff + AI chip ban', 'The US announces a total AI chip embargo and 80% punitive tariff on China', 'CHN'],
+          ['US-China tariff truce deal', 'US and China agree to a staged tariff rollback truce and expand visa-free travel', 'CHN'],
+          ['Hormuz oil shock hits US', 'Shipping blockade in the Strait of Hormuz spikes oil prices and US inflation', 'USA'],
+          ['Fresh Russian energy sanctions', 'Russia faces sweeping new energy sanctions and sharp ruble depreciation', 'RUS'],
+          ['Surprise Bank of Japan hike', 'Bank of Japan delivers a surprise interest rate hike triggering yen turmoil', 'JPN'],
+        ],
+        redlineHit: '⚠️ Core Red Line Crossed',
+        redlineSafe: 'Red Lines Intact',
+        taglinePrefix: 'Core trait: ',
+        probLbl: 'Odds of Hardline Response',
+        probBefore: 'Baseline before event',
+        nerveLbl: '🧠 Which Psychological Nerve This Hit: ',
+        doHead: '✔ Most Likely Moves (Given This Personality)',
+        dontHead: '✘ What They Will Likely NOT Do',
+        fourHead: '🎯 4-Axis Response Intensity (Shift After Event)',
+        dims: [
+          ['external_counterstrike', 'External Retaliation', '#f87171'],
+          ['industrial_mobilization', 'Domestic Mobilization', '#a78bfa'],
+          ['domestic_control', 'Internal Risk Control', '#38bdf8'],
+          ['tactical_openness', 'Pragmatic Deal / Opening', '#34d399'],
+        ],
+        whyHead: '💬 Why This Personality Chooses These Moves',
+        futureHead: '⏳ Expected Trajectory Over the Next 4 Quarters',
+        qLabel: (i) => `Quarter +${i}`,
+        tones: ['Firm Retaliation', 'Pragmatic Pivot', 'Push-and-Pull Standoff'],
+        qSub: (h, o) => `Retaliation ${h}% · Openness ${o}%`,
+        engineLocal: 'Local Deterministic Engine (Zero-LLM)',
+        engineLlm: (m) => `Local Math Core + LLM Narration (${m})`,
+        alertEmpty: 'Please enter an event first.',
+      },
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function updateLabels() {
-      const g = id => parseFloat(document.getElementById(id).value);
-      document.getElementById('val-tariff').textContent = `${g('tariff_shock')}%`;
-      document.getElementById('val-tech').textContent = `${g('tech_embargo')}%${g('tech_embargo') >= 50 ? ' [红线]' : ''}`;
-      document.getElementById('val-geo').textContent = `${g('geopolitical_friction')}%${g('geopolitical_friction') >= 70 ? ' [红线]' : ''}`;
-      const d = g('global_demand_shift');
-      document.getElementById('val-demand').textContent = `${d > 0 ? '+' : ''}${d}%`;
-      const s = g('domestic_stress_shock');
-      document.getElementById('val-dom').textContent = `${s > 0 ? '+' : ''}${s}%`;
-      document.getElementById('val-start').textContent = qLabel(g('start_quarter'));
-      document.getElementById('val-dur').textContent = `${g('duration_quarters')} 季`;
-      document.getElementById('val-dt').textContent = `${g('months_to_cycle_node')} 月`;
+    function applyStaticI18n() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
+      document.getElementById('btn-lang-zh').classList.toggle('active', currentLang === 'zh');
+      document.getElementById('btn-lang-en').classList.toggle('active', currentLang === 'en');
+      document.getElementById('t-title').textContent = t.title;
+      document.getElementById('t-sub').textContent = t.sub;
+      document.getElementById('btn-refresh').textContent = t.refresh;
+      document.getElementById('t-sec1').textContent = t.sec1;
+      document.getElementById('t-pulse-head').textContent = t.pulseHead;
+      document.getElementById('t-pulse-sub').textContent = t.pulseSub;
+      document.getElementById('t-sec2').textContent = t.sec2;
+      document.getElementById('t-sec2-sub').textContent = t.sec2Sub;
+      document.getElementById('event-input').placeholder = t.placeholder;
+      document.getElementById('t-country-lbl').textContent = t.countryLbl;
+      document.getElementById('btn-ask').textContent = t.btnAsk;
+      document.getElementById('t-llm-summary').textContent = t.llmSummary;
+      document.getElementById('t-llm-hint').textContent = t.llmHint;
 
-      const m = g('misery_index'), dsr = g('debt_service_ratio'), fis = g('fiscal_tightness'), ast = g('asset_wealth_drag');
-      const esi = 0.30 * m + 0.25 * dsr + 0.25 * fis + 0.20 * ast;
-      document.getElementById('val-misery').textContent = m.toFixed(2);
-      document.getElementById('val-dsr').textContent = dsr.toFixed(2);
-      document.getElementById('val-fiscal').textContent = fis.toFixed(2);
-      document.getElementById('val-asset').textContent = ast.toFixed(2);
-      document.getElementById('val-esi').textContent = `${esi.toFixed(2)} ${esi < 0.40 ? '(宽裕)' : esi > 0.60 ? '(承压)' : '(紧平衡)'}`;
+      const sel = document.getElementById('country-select');
+      const prevVal = sel.value || 'AUTO';
+      sel.innerHTML = t.countries.map(([v, lbl]) => `<option value="${v}">${esc(lbl)}</option>`).join('');
+      sel.value = prevVal;
 
-      document.getElementById('val-facebias').textContent = g('status_signaling_bias').toFixed(2);
-      document.getElementById('val-scarcity').textContent = g('scarcity_sensitivity').toFixed(2);
-      document.getElementById('val-o').textContent = g('openness').toFixed(2);
-      document.getElementById('val-c').textContent = g('conscientiousness').toFixed(2);
-      document.getElementById('val-n').textContent = g('neuroticism').toFixed(2);
-      document.getElementById('val-alpha').textContent = g('alpha').toFixed(2);
-      document.getElementById('val-beta').textContent = g('beta_stress').toFixed(2);
-      document.getElementById('val-gamma').textContent = g('gamma_external').toFixed(2);
+      document.getElementById('examples-row').innerHTML =
+        `<span class="hint">${esc(t.tryLbl)}</span>` +
+        t.examples.map(([lbl, q, iso]) =>
+          `<span class="ex-chip" onclick="fillAndAsk(${JSON.stringify(q).replace(/"/g, '&quot;')}, '${iso}')">${esc(lbl)}</span>`
+        ).join('');
     }
 
-    function applyPreset(name) {
-      const defaults = {
-        tariff_shock: 0, tech_embargo: 0, geopolitical_friction: 0,
-        global_demand_shift: 0, domestic_stress_shock: 0,
-        start_quarter: 2, duration_quarters: 1, months_to_cycle_node: 18,
-        misery_index: 0.42, debt_service_ratio: 0.48, fiscal_tightness: 0.46, asset_wealth_drag: 0.45,
-        status_signaling_bias: 0.70, scarcity_sensitivity: 0.65,
-        openness: 0.42, conscientiousness: 0.88, neuroticism: 0.72,
-        alpha: 0.35, beta_stress: 0.78, gamma_external: 0.68
-      };
-      if (name === 'wealthy') {
-        defaults.misery_index = 0.22;
-        defaults.debt_service_ratio = 0.25;
-        defaults.fiscal_tightness = 0.22;
-        defaults.asset_wealth_drag = 0.20;
-        defaults.global_demand_shift = 20;
-        defaults.domestic_stress_shock = -15;
-      } else if (name === 'phoenix_squeeze') {
-        defaults.misery_index = 0.78;
-        defaults.debt_service_ratio = 0.82;
-        defaults.fiscal_tightness = 0.78;
-        defaults.asset_wealth_drag = 0.80;
-        defaults.domestic_stress_shock = 25;
-        defaults.global_demand_shift = -15;
-        defaults.duration_quarters = 3;
-      } else if (name === 'tech_war') {
-        defaults.tariff_shock = 75;
-        defaults.tech_embargo = 85;
-        defaults.global_demand_shift = -20;
-        defaults.duration_quarters = 2;
-      }
-      for (const k of FIELDS) {
-        document.getElementById(k).value = defaults[k];
-      }
-      onSliderChange();
-    }
-
-    function toggleGlossary() {
-      document.getElementById('glossary-box').classList.toggle('hidden');
-    }
-
-    let validationLoaded = false;
-    async function toggleValidation() {
-      const box = document.getElementById('validation-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !validationLoaded) {
-        const res = await fetch('/api/validation');
-        const v = await res.json();
-        const ab = v.ablation, wf = v.walk_forward, cal = v.calibration;
-        document.getElementById('validation-summary').innerHTML =
-          `<b>10 次历史回测 (1998–2025)</b>：旧模型事前 Brier=<b>${ab.legacy.pre_brier.toFixed(4)}</b> (命中率 ${(ab.legacy.pre_accuracy*100).toFixed(0)}%) → ` +
-          `新模型事前 Brier=<b style="color:#34d399">${ab.upgraded.pre_brier.toFixed(4)}</b> (命中率 <b style="color:#34d399">${(ab.upgraded.pre_accuracy*100).toFixed(0)}%</b>，Brier 降幅 <b>${ab.brier_reduction_pct}%</b>) ｜ ` +
-          `<b>严格滚动样本外盲测 (8期)</b>：Brier ${wf.legacy_oos_brier.toFixed(4)} → <b style="color:#34d399">${wf.econ_oos_brier.toFixed(4)}</b> (命中率 ${(wf.econ_oos_accuracy*100).toFixed(1)}%) ｜ ` +
-          `<b>27组网格灵敏度极差</b>：仅 ${cal.brier_spread.toFixed(4)}（无过拟合悬崖）`;
-        document.getElementById('val-body').innerHTML = ab.episode_comparison.map(r => `
-          <tr>
-            <td><b>${r.episode_id} (${r.year})</b><div class="hint">${r.title}</div></td>
-            <td>${r.actual === 1 ? '1 (管控/动员)' : '0 (开放/休战)'}</td>
-            <td>${r.legacy_pre_prob.toFixed(2)}</td>
-            <td><b>${r.econ_pre_prob.toFixed(2)}</b></td>
-            <td style="color:${r.brier_gain >= 0 ? '#34d399' : '#f87171'}">${r.brier_gain >= 0 ? '+' : ''}${r.brier_gain.toFixed(3)}</td>
-            <td>${r.econ_layer}</td>
-          </tr>
-        `).join('');
-        validationLoaded = true;
-      }
-    }
-
-    let evolutionLoaded = false;
-    async function toggleEvolution() {
-      const box = document.getElementById('evolution-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !evolutionLoaded) {
-        const res = await fetch('/api/recursive-evolution');
-        const rep = await res.json();
-        const im = rep.initial_metrics, fm = rep.final_metrics;
-        document.getElementById('evolution-summary').innerHTML =
-          `<b>样本池 ${rep.corpus_size} 期（严控样本外盲测 ${rep.oos_evaluated_episodes} 期）</b>：OOS Brier 从 <b>${im.oos_brier.toFixed(4)}</b> 收敛至 ` +
-          `<b style="color:#34d399">${fm.oos_brier.toFixed(4)}</b>（降幅 <b>${rep.total_brier_reduction_pct}%</b>） ｜ ` +
-          `4D 动作 RMSE 从 <b>${im.oos_4d_rmse.toFixed(4)}</b> 降至 <b style="color:#38bdf8">${fm.oos_4d_rmse.toFixed(4)}</b> ｜ ` +
-          `已自动淘汰无效/过拟合项：<b>${rep.rejected_theories.join(', ') || '无'}</b>`;
-
-        const labels = rep.rounds.map(r => `R${r.round}:${r.status.slice(0,3)}`);
-        drawChart('chart-evo', [
-          { color: '#f87171', values: rep.rounds.map(r => r.oos_brier) },
-          { color: '#38bdf8', values: rep.rounds.map(r => r.oos_4d_rmse) }
-        ], 0.08, 0.22, labels);
-
-        document.getElementById('evo-body').innerHTML = rep.rounds.map(r => {
-          const badge = r.status === 'ACCEPTED'
-            ? `<span class="tag truce">ACCEPTED 核准</span>`
-            : (r.status === 'REJECTED'
-              ? `<span class="tag trauma">REJECTED 淘汰</span>`
-              : `<span class="tag">BASELINE 起点</span>`);
-          const errs = (r.top_3_errors || []).map(e => `${e.episode_id}(${e.brier.toFixed(2)})`).join(', ');
-          return `
-            <tr>
-              <td><b>Round ${r.round}</b><div>${badge}</div></td>
-              <td><b>${r.theory_name}</b><div class="hint">${r.citation}</div></td>
-              <td>${r.oos_brier.toFixed(4)} <span style="color:${r.brier_delta >= 0 ? '#34d399' : '#f87171'}">(${r.brier_delta >= 0 ? '+' : ''}${r.brier_delta.toFixed(4)})</span></td>
-              <td>${r.oos_4d_rmse.toFixed(4)} <span style="color:${r.rmse_delta >= 0 ? '#34d399' : '#f87171'}">(${r.rmse_delta >= 0 ? '+' : ''}${r.rmse_delta.toFixed(4)})</span></td>
-              <td>${(r.oos_accuracy * 100).toFixed(1)}%</td>
-              <td class="hint">${errs}</td>
-            </tr>`;
-        }).join('');
-        evolutionLoaded = true;
-      }
-    }
-
-    let chinaVerifyLoaded = false;
-    async function toggleChinaVerify() {
-      const box = document.getElementById('china-verify-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !chinaVerifyLoaded) {
-        const res = await fetch('/api/china-verify');
-        const rep = await res.json();
-        document.getElementById('china-verify-summary').innerHTML =
-          `<b>性格论工具相对“去性格纯经济零假设” Brier 净优势</b>：<b style="color:#34d399">+${rep.personality_advantage_brier.toFixed(4)}</b> ｜ ` +
-          `证明“ISTJ 性格底座 + 经济黑箱输入”显著优于纯经济刺激反应（外部世界严格作为边界黑箱）。`;
-
-        document.getElementById('cv-stages-body').innerHTML = rep.stages.map(s => `
-          <tr>
-            <td><b>${s.stage}</b></td>
-            <td>${s.brier.toFixed(4)}</td>
-            <td>${s.log_loss.toFixed(4)}</td>
-            <td>${s.rmse_4d.toFixed(4)}</td>
-            <td><b>${s.hits}/${s.count} (${(s.accuracy*100).toFixed(1)}%)</b></td>
-          </tr>`).join('');
-
-        document.getElementById('cv-param-body').innerHTML = rep.parameter_audit.map(p => `
-          <tr>
-            <td><b>${p.parameter}</b></td>
-            <td>${p.prior.toFixed(3)}</td>
-            <td><b>${p.calibrated.toFixed(3)}</b></td>
-            <td><span class="tag ${p.status === 'CONFIRMED' ? 'truce' : ''}">${p.status}</span></td>
-          </tr>`).join('');
-
-        document.getElementById('cv-events-body').innerHTML = rep.episode_scorecard.map(r => {
-          const fmt4 = a => `${a.domestic_control.toFixed(2)}/${a.industrial_mobilization.toFixed(2)}/${a.external_counterstrike.toFixed(2)}/${a.tactical_openness.toFixed(2)}`;
-          return `
-            <tr>
-              <td><b>${r.episode_id} (${r.year})</b><div class="hint">${r.title}</div></td>
-              <td>${r.actual === 1 ? '1 (控/动/反)' : '0 (开放/休战)'}</td>
-              <td>${r.pred_prob.toFixed(2)}</td>
-              <td><span class="tag ${r.hit ? 'truce' : 'trauma'}">${r.hit ? 'HIT' : 'MISS'}</span></td>
-              <td>${r.brier.toFixed(3)}</td>
-              <td class="hint">${fmt4(r.actual_4d)}</td>
-              <td>${fmt4(r.pred_4d)}</td>
-            </tr>`;
-        }).join('');
-        chinaVerifyLoaded = true;
+    function setLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'zh';
+      localStorage.setItem('sp_lang', currentLang);
+      applyStaticI18n();
+      loadAlerts(false);
+      if (lastInquiryPayload) {
+        submitInquiry();
       }
     }
 
-    let objLoaded = false;
-    async function toggleObjectiveTest() {
-      const box = document.getElementById('objective-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !objLoaded) {
-        const res = await fetch('/api/objective-test');
-        const rep = await res.json();
-        const nl = rep.null_no_personality, pr = rep.prior_personality_static, dy = rep.calibrated_personality_dynamic_hijack;
-        document.getElementById('objective-summary').innerHTML =
-          `全部使用 BIS DSR / CGB 10Y / CPI-PPI / 土地收入 / 青年失业 / 美联储利率 + 停更惩罚自动归一：` +
-          `<b>去性格零假设</b> Brier=${nl.brier.toFixed(4)} (${(nl.accuracy*100).toFixed(1)}%) → ` +
-          `<b>ISTJ 性格底座</b> Brier=<b style="color:#38bdf8">${pr.brier.toFixed(4)}</b> (${(pr.accuracy*100).toFixed(1)}%) → ` +
-          `<b>ISTJ+高压力理智熔断</b> Brier=<b style="color:#34d399">${dy.brier.toFixed(4)}</b> (${(dy.accuracy*100).toFixed(1)}%)`;
-        document.getElementById('obj-body').innerHTML = rep.rows.map(r => `
-          <tr>
-            <td><b>${r.episode_id} (${r.year})</b><div class="hint">${r.title}</div></td>
-            <td>${r.actual === 1 ? '1 (控/动/反)' : '0 (开放/休战)'}</td>
-            <td>ESI:${r.esi.toFixed(2)} / 缓冲:${r.cushion.toFixed(2)} / 抽血:${r.gfc.toFixed(2)}</td>
-            <td>${r.hijack.toFixed(2)}</td>
-            <td><b>${r.pred_prob.toFixed(2)}</b></td>
-            <td><span class="tag ${r.hit ? 'truce' : 'trauma'}">${r.hit ? 'HIT' : 'MISS'}</span></td>
-          </tr>`).join('');
-        objLoaded = true;
+    function getOptionalLlmConfig() {
+      const api_key = (document.getElementById('llm-api-key')?.value || '').trim();
+      const base_url = (document.getElementById('llm-base-url')?.value || '').trim();
+      const model = (document.getElementById('llm-model')?.value || '').trim();
+      if (!api_key && !base_url) return null;
+      return { api_key, base_url, model };
+    }
+
+    async function loadAlerts(refresh) {
+      const t = I18N[currentLang];
+      const btn = document.getElementById('btn-refresh');
+      btn.disabled = true;
+      btn.textContent = refresh ? t.refreshing : t.loading;
+      try {
+        const q = `/api/simple-alerts?lang=${currentLang}${refresh ? '&refresh=1' : ''}`;
+        const res = await fetch(`${API_BASE}${q}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        renderAlerts(await res.json());
+      } catch (err) {
+        document.getElementById('alerts-grid').innerHTML =
+          `<div class="hint" style="color:#f87171;">Failed to load alerts: ${esc(err.message)} (<a href="http://127.0.0.1:8765" style="color:#38bdf8;">http://127.0.0.1:8765</a>)</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t.refresh;
       }
     }
 
-    let usaLoaded = false;
-    async function toggleUsaVerify() {
-      const box = document.getElementById('usa-verify-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !usaLoaded) {
-        const res = await fetch('/api/usa-verify');
-        const rep = await res.json();
-        const st0 = rep.stages[0], stLast = rep.stages[rep.stages.length - 1];
-        document.getElementById('usa-verify-summary').innerHTML =
-          `全吃美国真实 CPI/失业/联邦利率/净利息占财政比/标普回撤/大选日历：` +
-          `<b>去性格零假设</b> Brier=${st0.brier.toFixed(4)} (${(st0.accuracy*100).toFixed(1)}%) → ` +
-          `<b>ENTP 校准底座</b> Brier=<b style="color:#34d399">${stLast.brier.toFixed(4)}</b> ` +
-          `(${stLast.hits}/${stLast.count} = <b style="color:#34d399">${(stLast.accuracy*100).toFixed(1)}%</b>，4D RMSE=${stLast.rmse_4d.toFixed(4)})`;
-        document.getElementById('usa-body').innerHTML = rep.episode_scorecard.map(r => `
-          <tr>
-            <td><b>${r.episode_id} (${r.year})</b><div class="hint">${r.title}</div></td>
-            <td>${r.actual === 1 ? '1 (单边破规/关税)' : '0 (多边交易/救市)'}</td>
-            <td>×${r.m_cycle.toFixed(2)} / ESI:${r.esi.toFixed(2)} / 熔断:${r.hijack.toFixed(2)}</td>
-            <td><b>${r.pred_prob.toFixed(2)}</b></td>
-            <td><span class="tag ${r.hit ? 'truce' : 'trauma'}">${r.hit ? 'HIT' : 'MISS'}</span></td>
-          </tr>`).join('');
-        usaLoaded = true;
-      }
-    }
+    function renderAlerts(data) {
+      const t = I18N[currentLang];
+      const sources = data.trusted_sources || [];
+      document.getElementById('source-strip').innerHTML =
+        `<b style="color:#e2e8f0;">${esc(t.srcPrefix)}</b>` +
+        sources.map(s => `<span class="src-chip" title="${esc(s.updated)}"><span class="src-dot"></span><b>${esc(s.name)}</b>: ${esc(s.detail)}</span>`).join('');
+      document.getElementById('alerts-updated').textContent = `${t.updated}${data.updated_at_utc || ''}`;
 
-    let bilateralLoaded = false;
-    async function toggleBilateral() {
-      const box = document.getElementById('bilateral-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !bilateralLoaded) {
-        await loadBilateral('us_tech_tariff_blitz');
-        bilateralLoaded = true;
-      }
-    }
-
-    async function loadBilateral(scenario) {
-      document.getElementById('bilateral-summary').textContent = '正在运行中美双脑四池联动仿真...';
-      const res = await fetch('/api/bilateral', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scenario, num_quarters: 16 })
-      });
-      const data = await res.json();
-      const sm = data.summary, recs = data.records;
-      document.getElementById('bilateral-summary').innerHTML =
-        `<b>当前剧本:</b> ${scenario} ｜ 峰值矿产通胀痛感=<b>${sm.peak_minerals_pain.toFixed(2)}</b> ｜ ` +
-        `美均ESI=${sm.avg_us_esi.toFixed(2)} / 中均ESI=${sm.avg_cn_esi.toFixed(2)} ｜ ` +
-        `高烈度对抗期=<b>${sm.clash_quarters.length}季</b> ｜ <b style="color:#34d399">双脑自发休战期=${sm.truce_quarters.length}季</b> (${sm.truce_quarters.join(', ') || '无'})`;
-
-      const labels = recs.map(r => r.label);
-      drawChart('chart-bi-act', [
-        { color: '#f87171', values: recs.map(r => r.usa.action_4d.external_counterstrike) },
-        { color: '#fbbf24', values: recs.map(r => r.chn.action_4d.external_counterstrike) },
-        { color: '#38bdf8', values: recs.map(r => r.usa.action_4d.tactical_openness) },
-        { color: '#34d399', values: recs.map(r => r.chn.action_4d.tactical_openness) }
-      ], 0, 1, labels);
-
-      drawChart('chart-bi-pool', [
-        { color: '#a78bfa', values: recs.map(r => r.pools.critical_minerals_pain) },
-        { color: '#f87171', values: recs.map(r => r.pools.east_asia_tension) },
-        { color: '#34d399', values: recs.map(r => r.pools.global_trade_demand) }
-      ], 0, 1, labels);
-
-      document.getElementById('bi-body').innerHTML = recs.map(r => `
-        <tr>
-          <td><b>${r.label}</b><div class="hint">${r.event_note || ''}</div></td>
-          <td>选${r.usa.months_to_election}m / 税:${r.usa.action_4d.external_counterstrike.toFixed(2)} / 交易:${r.usa.action_4d.tactical_openness.toFixed(2)} / 痛:${r.usa.supply_blowback.toFixed(2)}</td>
-          <td>反:${r.chn.action_4d.external_counterstrike.toFixed(2)} / 开:${r.chn.action_4d.tactical_openness.toFixed(2)} / 缓:${r.chn.real_cushion.toFixed(2)}</td>
-          <td>矿:${r.pools.critical_minerals_pain.toFixed(2)} / 美紧:${r.pools.usd_liquidity_tightness.toFixed(2)} / 紧:${r.pools.east_asia_tension.toFixed(2)}</td>
-          <td><span class="tag ${r.regime.includes('休战') ? 'truce' : (r.regime.includes('对抗') ? 'trauma' : '')}">${r.regime}</span></td>
-        </tr>`).join('');
-    }
-
-    let biBtLoaded = false;
-    async function toggleBilateralBacktest() {
-      const box = document.getElementById('bi-bt-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !biBtLoaded) {
-        box.innerHTML = '<div class="hint">正在运行 2018–2025 双边历史回放与误差加权校准...</div>';
-        const res = await fetch('/api/bilateral-backtest');
-        const r = await res.json();
-        const bf = r.before_calibration, af = r.after_calibration;
-        const adjRows = r.trait_adjustments.map(t =>
-          `<span class="tag" style="margin:2px;">${t.country}.${t.parameter}: ${t.before.toFixed(3)}→<b>${t.after.toFixed(3)}</b></span>`
-        ).join(' ');
-        const msRows = r.milestone_scorecard.map(m => `
-          <tr>
-            <td><b>${m.milestone_id}</b> ${m.is_oos ? '<span class="tag truce">2024-25 OOS盲测</span>' : '<span class="tag">训练</span>'}<div class="hint">${m.title}</div></td>
-            <td>美${m.us_actual}/中${m.cn_actual}</td>
-            <td>美<b>${m.us_prob.toFixed(2)}</b> / 中<b>${m.cn_prob.toFixed(2)}</b></td>
-            <td>${m.joint_brier.toFixed(3)}</td>
-            <td><span class="tag ${m.both_hit ? 'truce' : 'trauma'}">${m.both_hit ? 'BOTH HIT' : 'MISS'}</span></td>
-          </tr>`).join('');
-        box.innerHTML = `
-          <div style="font-size:0.82rem;margin-bottom:8px;">
-            <b>训练集 (2018–2023)</b>：联合 Brier ${bf.train.joint_brier.toFixed(4)} → <b style="color:#34d399">${af.train.joint_brier.toFixed(4)}</b> ｜
-            <b>严格样本外盲测 (2024–2025)</b>：联合 Brier ${bf.oos.joint_brier.toFixed(4)} → <b style="color:#34d399">${af.oos.joint_brier.toFixed(4)}</b> (双边同中 <b>${(af.oos.both_accuracy*100).toFixed(0)}%</b>)
-          </div>
-          <div style="margin-bottom:8px;">${adjRows}</div>
-          <div style="overflow-x:auto;"><table><thead><tr><th>双边里程碑</th><th>实际</th><th>预测(美/中)</th><th>联合Brier</th><th>判定</th></tr></thead><tbody>${msRows}</tbody></table></div>`;
-        biBtLoaded = true;
-      }
-    }
-
-    let strictLoaded = false;
-    async function toggleStrictBlind() {
-      const box = document.getElementById('strict-blind-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !strictLoaded) {
-        box.innerHTML = '<div class="hint">正在跑 2018Q1–2025Q4 连续 32 季度零剧透 t-1→t 纯前瞻盲测...</div>';
-        const res = await fetch('/api/strict-blind-test');
-        const r = await res.json();
-        const a = r.all_31q, o = r.oos_2024_2025;
-        const rowsHtml = r.rows.map(m => `
-          <tr>
-            <td><b>${m.label}</b> ${m.is_oos ? '<span class="tag truce">OOS</span>' : ''}<div class="hint">${m.note}</div></td>
-            <td>${m.actual === 1 ? '1 (升级)' : '0 (平静/休战)'}</td>
-            <td><b>${m.p_model.toFixed(2)}</b></td>
-            <td>${m.p_null.toFixed(2)}</td>
-            <td><span class="tag ${m.hit ? 'truce' : 'trauma'}">${m.hit ? 'HIT' : (m.false_positive ? 'FP 假警报' : 'FN 漏报')}</span></td>
-          </tr>`).join('');
-        box.innerHTML = `
-          <div style="font-size:0.82rem;margin-bottom:8px;">
-            <b>连续 31 季零剧透 (2018Q2–2025Q4)</b>：本模型 Brier=<b style="color:#34d399">${a.brier_model.toFixed(4)}</b>（vs 去性格纯宏观 ${a.brier_null_macro.toFixed(4)} / 惯性基线 ${a.brier_persistence.toFixed(4)}），命中率 <b>${(a.accuracy*100).toFixed(1)}%</b>，平静期假警报率 FPR 仅 <b style="color:#34d399">${(a.false_positive_rate*100).toFixed(1)}%</b> ｜
-            <b>近年 OOS 8 季 (2024–2025)</b>：Brier=<b style="color:#34d399">${o.brier_model.toFixed(4)}</b> (vs 宏观零假设 ${o.brier_null_macro.toFixed(4)})
-          </div>
-          <div style="overflow-x:auto;max-height:360px;"><table><thead><tr><th>连续季度</th><th>实际</th><th>零剧透盲猜</th><th>去性格纯宏观</th><th>判定</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
-        strictLoaded = true;
-      }
-    }
-
-    let wf100Loaded = false;
-    async function toggleWalkforward100() {
-      const box = document.getElementById('wf100-box');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden') && !wf100Loaded) {
-        box.innerHTML = '<div class="hint">正在运行 2001Q1–2025Q4 100季度扩展窗口贝叶斯滚动真盲测 + 2000次块自助法显著性检验...</div>';
-        const res = await fetch('/api/walkforward-100q');
-        const r = await res.json();
-        const w60 = r.walkforward_60q_2011_2025;
-        const w32 = r.walkforward_32q_2018_2025;
-        const sig60 = r.block_bootstrap_60q;
-        const sig32 = r.block_bootstrap_32q;
-        const order = [
-          ['m0_climatology', 'M0 历史基准率'],
-          ['m1_persistence', 'M1 惯性基线'],
-          ['m2_macro_only', 'M2 纯宏观(无性格)'],
-          ['m3_macro_realism', 'M3 宏观+现实主义'],
-          ['m4a_objective_persona', 'M4a 纯性格(零先验)'],
-          ['m5a_bayes_persona', 'M5a 纯性格(贝叶斯MAP)'],
-          ['m5b_bayes_full', 'M5b 性格+舵手双层(贝叶斯)'],
-        ];
-        const tblRows = order.map(([k, lbl]) => {
-          const a = w60[k], b = w32[k];
-          const cy = b.at_causal_youden ? `Rec ${(b.at_causal_youden.recall*100).toFixed(0)}% / FPR ${(b.at_causal_youden.fpr*100).toFixed(0)}%` : '-';
-          return `
-            <tr>
-              <td><b>${lbl}</b></td>
-              <td>${a.brier.toFixed(4)} (${a.bss >= 0 ? '+' : ''}${a.bss.toFixed(3)})</td>
-              <td>${a.roc_auc.toFixed(3)} / ${a.pr_auc.toFixed(3)}</td>
-              <td>${a.ece.toFixed(3)}</td>
-              <td><b>${b.brier.toFixed(4)}</b> (${b.bss >= 0 ? '+' : ''}${b.bss.toFixed(3)})</td>
-              <td><b>${b.roc_auc.toFixed(3)}</b> / ${b.pr_auc.toFixed(3)}</td>
-              <td class="hint">${cy}</td>
-            </tr>`;
-        }).join('');
-        box.innerHTML = `
-          <div style="font-size:0.82rem;margin-bottom:8px;">
-            <b>100季度扩充 (${r.panel_span}) · 严格零手工权重扩展窗口盲测 (${r.blind_span}, ${r.blind_walkforward_quarters}季)</b><br/>
-            块自助法显著性检验 (B=2000, Block=4Q)：
-            全 60 季 M5a vs 纯宏观 <b style="color:#34d399">p=${sig60.m5a_vs_macro_only.p_value_one_sided.toFixed(4)}</b> ｜
-            M5a vs 现实主义 <b style="color:#34d399">p=${sig60.m5a_vs_realism.p_value_one_sided.toFixed(4)}</b> ｜
-            近 32 季 M5b vs 纯宏观 <b style="color:#34d399">p=${sig32.m5b_vs_macro_only.p_value_one_sided.toFixed(4)}</b> ｜
-            第2章“舵手增量” (M5b vs M5a) <b style="color:#38bdf8">p=${sig32.m5b_vs_m5a_leader_lift.p_value_one_sided.toFixed(4)}</b>
-          </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>消融对比模型 (全员同套时间衰减L2求解器)</th>
-                  <th>60季 Brier (BSS)</th>
-                  <th>60季 ROC/PR-AUC</th>
-                  <th>60季 ECE</th>
-                  <th>32季 Brier (BSS)</th>
-                  <th>32季 ROC/PR-AUC</th>
-                  <th>32季因果阈值预警</th>
-                </tr>
-              </thead>
-              <tbody>${tblRows}</tbody>
-            </table>
-          </div>`;
-        wf100Loaded = true;
-      }
-    }
-
-    async function loadLiveFeeds() {
-      const st = document.getElementById('live-status');
-      st.textContent = '正在实时抓取宏观数据与热点新闻 RSS...';
-      const res = await fetch('/api/live-feeds');
-      const data = await res.json();
-      const mac = data.macro, nw = data.news;
-      const srcTxt = mac.live_sources.length ? `实时源已连接: ${mac.live_sources.join('、')}` : '当前为离线/沙盒缓存基准（本地有网环境下会自动更新实盘源）';
-      st.innerHTML = `<b>数据态:</b> ${srcTxt} ｜ <b>新闻态:</b> ${nw.mode} (${nw.fetched_at_utc})`;
-      const listEl = document.getElementById('live-news-list');
-      listEl.classList.remove('hidden');
-      listEl.innerHTML = `<div class="hint" style="margin-bottom:6px;">点击任意热点即可一键代入预测：</div>` +
-        nw.headlines.map((h, i) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border);font-size:0.8rem;">
-            <div><b>${h.title}</b> <span class="hint">[${h.source} · ${h.parsed_shock.matched_tags.join('/')}]</span></div>
-            <button class="secondary" style="white-space:nowrap;padding:4px 9px;" onclick="pickHeadline(${i})">代入预测</button>
-          </div>`).join('');
-      window._fetchedHeadlines = nw.headlines;
-    }
-
-    function pickHeadline(idx) {
-      const h = (window._fetchedHeadlines || [])[idx];
-      if (!h) return;
-      document.getElementById('event-input').value = h.title;
-      predictEventReaction();
-    }
-
-    async function predictEventReaction() {
-      const txt = document.getElementById('event-input').value.trim();
-      if (!txt) return;
-      const box = document.getElementById('event-result');
-      box.classList.remove('hidden');
-      box.innerHTML = '<div class="hint">正在按当前经济状态与 ISTJ 性格底座推演因果链...</div>';
-      const dt = parseFloat(document.getElementById('months_to_cycle_node').value || '16');
-      const res = await fetch('/api/predict-event', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event_text: txt, use_live_data: true, months_to_cycle_node: dt })
-      });
-      const r = await res.json();
-      const post = r.post_event_prediction;
-      const base = r.baseline_prediction;
-      const a4 = post.action_4d;
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <div><span class="tag">${r.parsed_shock.matched_tags.join(' + ')}</span>
-            ${post.trauma_active ? '<span class="tag trauma">触发创伤红线</span>' : ''}
-            <b style="margin-left:6px;font-size:0.95rem;">${post.stance_label}</b>
-          </div>
-          <div style="font-size:0.86rem;">强硬概率: ${ (base.hardline_probability*100).toFixed(1) }% → <b style="color:var(--accent)">${ (post.hardline_probability*100).toFixed(1) }%</b> ｜ ESI=${post.esi.toFixed(2)} ｜ 熔断=${post.hijack_intensity.toFixed(2)}</div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;font-size:0.82rem;">
-          <div class="kpi"><div class="label">对内管控</div><div class="val">${a4.domestic_control.toFixed(2)}</div></div>
-          <div class="kpi"><div class="label">产业备胎动员</div><div class="val">${a4.industrial_mobilization.toFixed(2)}</div></div>
-          <div class="kpi"><div class="label">对外非对称反制</div><div class="val">${a4.external_counterstrike.toFixed(2)}</div></div>
-          <div class="kpi"><div class="label">务实开放松绑</div><div class="val">${a4.tactical_openness.toFixed(2)}</div></div>
-        </div>
-        <div style="font-size:0.83rem;line-height:1.6;">
-          ${r.personality_reasoning.map(p => `<div style="margin-bottom:4px;">• ${p}</div>`).join('')}
-        </div>`;
-    }
-
-    let timer = null;
-    function onSliderChange() {
-      updateLabels();
-      clearTimeout(timer);
-      timer = setTimeout(runSimulation, 70);
-    }
-
-    function drawChart(svgId, seriesList, yMin, yMax, labels, refLine = null) {
-      const svg = document.getElementById(svgId);
-      const W = 520, H = 220, padL = 38, padR = 14, padT = 14, padB = 28;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const n = labels.length;
-      const xOf = i => padL + (i / Math.max(1, n - 1)) * plotW;
-      const yOf = v => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
-
-      let out = '';
-      // Horizontal gridlines
-      for (let g = 0; g <= 4; g++) {
-        const val = yMin + (g / 4) * (yMax - yMin);
-        const y = yOf(val);
-        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#334155" stroke-width="0.7" />`;
-        out += `<text x="${padL - 5}" y="${y + 3}" fill="#94a3b8" font-size="9" text-anchor="end">${val >= 10 ? val.toFixed(0) : val.toFixed(2)}</text>`;
-      }
-      // X labels every 3 quarters
-      for (let i = 0; i < n; i += 3) {
-        const x = xOf(i);
-        out += `<text x="${x}" y="${H - 8}" fill="#94a3b8" font-size="9" text-anchor="middle">${labels[i]}</text>`;
-      }
-      if (refLine !== null) {
-        const ry = yOf(refLine);
-        out += `<line x1="${padL}" y1="${ry}" x2="${W - padR}" y2="${ry}" stroke="#a78bfa" stroke-dasharray="4,3" stroke-width="1.2" />`;
-      }
-      for (const s of seriesList) {
-        const pts = s.values.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
-        out += `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" points="${pts}" />`;
-      }
-      svg.innerHTML = out;
-    }
-
-    async function runSimulation() {
-      const payload = {};
-      for (const k of FIELDS) {
-        payload[k] = parseFloat(document.getElementById(k).value);
-      }
-      const res = await fetch('/api/simulate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      const recs = data.records;
-      const ft = data.final_traits;
-
-      document.getElementById('kpi-esi').textContent = data.summary.avg_esi.toFixed(3);
-      document.getElementById('kpi-scissors').textContent = data.summary.max_scissors.toFixed(3);
-      document.getElementById('kpi-cushion').textContent = data.summary.min_real_cushion.toFixed(3);
-      document.getElementById('kpi-on').textContent = `${ft.openness.toFixed(2)} / ${ft.neuroticism.toFixed(2)}`;
-      document.getElementById('kpi-sec').textContent = data.summary.avg_security.toFixed(3);
-      document.getElementById('kpi-eco').textContent = data.summary.avg_economic.toFixed(3);
-
-      const labels = recs.map(r => r.label);
-      drawChart('chart-env', [
-        { color: '#f87171', values: recs.map(r => r.external_pressure) },
-        { color: '#fbbf24', values: recs.map(r => r.economic_stress_index) },
-        { color: '#a78bfa', values: recs.map(r => r.counterpart_pain) }
-      ], 0, 1, labels, 0.62);
-
-      drawChart('chart-act', [
-        { color: '#f87171', values: recs.map(r => r.action.external_counterstrike) },
-        { color: '#fbbf24', values: recs.map(r => r.external_face_generosity) },
-        { color: '#38bdf8', values: recs.map(r => r.internal_extraction) },
-        { color: '#34d399', values: recs.map(r => r.action.tactical_openness) }
-      ], 0, 1, labels);
-
-      drawChart('chart-cred', [
-        { color: '#fbbf24', values: recs.map(r => r.face_narrative_score) },
-        { color: '#34d399', values: recs.map(r => r.real_cushion * 100.0) },
-        { color: '#38bdf8', values: recs.map(r => r.traits.Cr_ext) }
-      ], 20, 95, labels, 34);
-
-      drawChart('chart-trait', [
-        { color: '#f87171', values: recs.map(r => r.effective_ocean.N_eff) },
-        { color: '#fb7185', values: recs.map(r => r.traits.N) },
-        { color: '#34d399', values: recs.map(r => r.effective_ocean.O_eff) },
-        { color: '#38bdf8', values: recs.map(r => r.actual_net_payoff) }
-      ], 0.25, 0.95, labels);
-
-      const tbody = document.getElementById('log-body');
-      tbody.innerHTML = recs.map(r => {
-        let badge = '';
-        if (r.trauma_active) badge += `<span class="tag trauma">卡脖子红线</span> `;
-        if (r.attribution_layer.includes('背离') || r.attribution_layer.includes('剪刀差')) badge += `<span class="tag" style="background:#92400e;color:#fde68a">信号-基本面背离</span> `;
-        if (r.attribution_layer.includes('倒逼')) badge += `<span class="tag truce">危机倒逼改革</span> `;
-        if (r.attribution_layer.includes('休战')) badge += `<span class="tag truce">物理休战</span> `;
+      document.getElementById('alerts-grid').innerHTML = (data.alerts || []).map(a => {
+        const pct = (a.probability * 100).toFixed(0);
+        const pillCls = a.level === 'HIGH' ? 'high' : (a.level === 'LOW' ? 'low' : '');
+        const col = a.level === 'HIGH' ? '#fbbf24' : (a.level === 'LOW' ? '#34d399' : '#38bdf8');
         return `
-          <tr>
-            <td><b>${r.label}</b><div class="hint">潮汐×${r.m_cycle}</div></td>
-            <td>外:${r.external_pressure.toFixed(2)} / ESI:${r.economic_stress_index.toFixed(2)} / 痛:${r.counterpart_pain.toFixed(2)}</td>
-            <td>N表:${r.effective_ocean.N_eff.toFixed(2)}<div class="hint">O表:${r.effective_ocean.O_eff.toFixed(2)}</div></td>
-            <td>信:${r.face_narrative_score.toFixed(0)} / 缓:${(r.real_cushion*100).toFixed(0)}<div class="hint">汲:${r.internal_extraction.toFixed(2)} 示:${r.external_face_generosity.toFixed(2)}</div></td>
-            <td>反:${r.action.external_counterstrike.toFixed(2)} / 动:${r.action.industrial_mobilization.toFixed(2)}<div class="hint">开:${r.action.tactical_openness.toFixed(2)}</div></td>
-            <td>${badge}<b>${r.attribution_layer}</b><div class="hint">${r.attribution_reason}</div></td>
-          </tr>`;
+          <div class="alert-card ${esc(a.level)}">
+            <div class="alert-top">
+              <div>
+                <span class="pill ${pillCls}">${esc(a.level_label)}</span>
+                <span class="pill" style="margin-left:4px;">${esc(a.domain)}</span>
+              </div>
+              <div class="prob-big" style="color:${col}">${pct}%</div>
+            </div>
+            <div class="alert-title">${esc(a.title)}</div>
+            <div class="lens-box"><b>${esc(t.lensLabel)}</b>${esc(a.persona_lens)}</div>
+            <div class="action-pair">
+              <div class="do-line"><b>${esc(t.doLabel)}</b>${esc(a.do_action)}</div>
+              <div class="dont-line"><b>${esc(t.dontLabel)}</b>${esc(a.dont_action)}</div>
+            </div>
+            <div class="alert-foot">
+              <span>${esc(a.reason)}</span>
+              <span>${esc(a.reliability_tag)}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('pulse-grid').innerHTML = (data.global_8_pulse || []).map(r => {
+        const dname = r.display_name || r.name_zh;
+        return `
+          <div class="pulse-card" onclick="selectNationForAsk('${esc(r.iso)}', '${esc(dname)}', '${esc(r.persona_nickname)}')">
+            <div class="pulse-top">
+              <span>${esc(dname)}</span>
+              <span class="pill ${esc(r.mood_cls || '')}">${esc(r.mood_label || '')}</span>
+            </div>
+            <div class="pulse-nick">${esc(t.personaPrefix)}${esc(r.persona_nickname || '')}</div>
+            <div class="pulse-act">${esc(r.action_tendency || '')}</div>
+            <div class="hint">${esc(t.inflationWord)} ${r.latest_cpi_yoy >= 0 ? '+' : ''}${r.latest_cpi_yoy.toFixed(1)}% · ${esc(t.cycleWord)} ${Math.round(r.months_to_election_2027q1)} ${esc(t.monthWord)}</div>
+          </div>`;
       }).join('');
     }
 
-    updateLabels();
-    runSimulation();
+    function selectNationForAsk(iso, dname, nick) {
+      document.getElementById('country-select').value = iso;
+      const inp = document.getElementById('event-input');
+      inp.focus();
+      if (!inp.value.trim()) {
+        inp.placeholder = currentLang === 'en'
+          ? `Ask any what-if scenario for ${dname} (${nick})...`
+          : `输入你想问关于「${dname}（${nick}）」的事件，看看按它的性格会怎么应对？`;
+      }
+      document.getElementById('ask-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function fillAndAsk(text, iso) {
+      document.getElementById('event-input').value = text;
+      document.getElementById('country-select').value = iso;
+      submitInquiry();
+    }
+
+    async function submitInquiry() {
+      const t = I18N[currentLang];
+      const txt = document.getElementById('event-input').value.trim();
+      if (!txt) { alert(t.alertEmpty); return; }
+      const iso = document.getElementById('country-select').value;
+      const llm_config = getOptionalLlmConfig();
+      const btn = document.getElementById('btn-ask');
+      const box = document.getElementById('result-box');
+      btn.disabled = true;
+      btn.textContent = t.btnAsking;
+      box.classList.add('visible');
+      box.innerHTML = `<div class="hint">${esc(t.btnAsking)}</div>`;
+      lastInquiryPayload = { event_text: txt, iso_code: iso };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/predict-event`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_text: txt, iso_code: iso, lang: currentLang, use_live_data: true, llm_config })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        renderInquiryResult(data);
+      } catch (err) {
+        box.innerHTML = `<div class="hint" style="color:#f87171;">Error: ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t.btnAsk;
+      }
+    }
+
+    function renderInquiryResult(d) {
+      const t = I18N[currentLang];
+      const pj = d.plain_judgment || {};
+      const b = d.baseline_prediction;
+      const p = d.post_event_prediction;
+      const deltaP = (p.hardline_probability - b.hardline_probability) * 100;
+      const probPct = (p.hardline_probability * 100).toFixed(0);
+      const col = p.hardline_probability >= 0.60 ? '#f87171' : (p.hardline_probability >= 0.48 ? '#fbbf24' : '#34d399');
+      const nerveCls = p.trauma_active ? 'danger' : (p.hardline_probability < 0.45 ? 'calm' : '');
+      const cname = pj.country_name || (d.nation_profile || {}).name_zh || '';
+
+      const doItems = (pj.likely_actions || []).map(x => `<li>${esc(x)}</li>`).join('');
+      const dontItems = (pj.unlikely_actions || []).map(x => `<li>${esc(x)}</li>`).join('');
+
+      const actionHtml = t.dims.map(([key, label, dcol]) => {
+        const bv = b.action_4d[key] || 0;
+        const pv = p.action_4d[key] || 0;
+        const diff = (pv - bv) * 100;
+        return `
+          <div class="action-item">
+            <div class="lbl">${esc(label)}</div>
+            <div class="val" style="color:${dcol}">${(pv * 100).toFixed(0)}% <span class="hint">(${diff >= 0 ? '+' : ''}${diff.toFixed(0)}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(pv * 100).toFixed(0)}%;background:${dcol};"></div></div>
+          </div>`;
+      }).join('');
+
+      const pressureHtml = (pj.pressure_plain || []).map(x => `<span><b>${esc(x.label)}:</b> ${esc(x.value)}</span>`).join('');
+      const reasonsHtml = (pj.plain_reasons || []).map(r => `<li>${esc(r)}</li>`).join('');
+
+      const cascadeHtml = (d.forward_8q_cascade || []).slice(1, 5).map((r, i) => {
+        const hard = (r.action.external_counterstrike * 100).toFixed(0);
+        const open = (r.action.tactical_openness * 100).toFixed(0);
+        const tone = Number(hard) > Number(open) + 10 ? t.tones[0] : (Number(open) > Number(hard) + 10 ? t.tones[1] : t.tones[2]);
+        return `
+          <div class="cascade-card">
+            <div style="font-weight:700;color:#e2e8f0;">${esc(t.qLabel(i + 1))}</div>
+            <div style="color:#38bdf8;font-weight:600;margin:3px 0;">${esc(tone)}</div>
+            <div class="hint">${esc(t.qSub(hard, open))}</div>
+          </div>`;
+      }).join('');
+
+      const modeTag = (pj.narrated_by && pj.narrated_by.startsWith('llm:'))
+        ? t.engineLlm(pj.narrated_by.slice(4))
+        : t.engineLocal;
+
+      document.getElementById('result-box').innerHTML = `
+        <div class="res-header">
+          <div style="flex:1;min-width:260px;">
+            <div style="margin-bottom:6px;">
+              <span class="pill" style="font-size:0.8rem;">${esc(cname)} · ${esc(pj.persona_nickname || '')}</span>
+              <span class="pill ${p.trauma_active ? 'danger' : 'low'}" style="margin-left:6px;">${esc(p.trauma_active ? t.redlineHit : t.redlineSafe)}</span>
+              <span class="pill" style="margin-left:6px;">${esc(modeTag)}</span>
+            </div>
+            <div style="font-size:1.05rem;font-weight:700;color:#fff;">${esc(pj.headline_verdict || '')}</div>
+            <div class="hint" style="margin-top:4px;">${esc(t.taglinePrefix)}${esc(pj.persona_tagline || '')}</div>
+          </div>
+          <div>
+            <div class="hint" style="text-align:right;">${esc(t.probLbl)}</div>
+            <div class="res-prob" style="color:${col}">${probPct}%</div>
+            <div class="hint" style="text-align:right;">${esc(t.probBefore)} ${(b.hardline_probability * 100).toFixed(0)}% (${deltaP >= 0 ? '+' : ''}${deltaP.toFixed(0)}%)</div>
+          </div>
+        </div>
+
+        <div class="nerve-banner ${nerveCls}"><b>${esc(t.nerveLbl)}</b>${esc(pj.nerve_hit || '')}</div>
+
+        <div class="do-dont-grid">
+          <div class="do-card">
+            <h3 style="color:#34d399;">${esc(t.doHead)}</h3>
+            <ul>${doItems}</ul>
+          </div>
+          <div class="dont-card">
+            <h3 style="color:#f87171;">${esc(t.dontHead)}</h3>
+            <ul>${dontItems}</ul>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.84rem;font-weight:700;margin-bottom:8px;">${esc(t.fourHead)}</div>
+          <div class="action-grid">${actionHtml}</div>
+        </div>
+
+        <div class="state-strip">${pressureHtml}</div>
+
+        <div>
+          <div style="font-size:0.86rem;font-weight:700;margin-bottom:6px;">${esc(t.whyHead)}</div>
+          <ul class="reason-list">${reasonsHtml}</ul>
+        </div>
+
+        <div>
+          <div style="font-size:0.84rem;font-weight:700;margin-bottom:6px;">${esc(t.futureHead)}</div>
+          <div class="cascade-row">${cascadeHtml}</div>
+        </div>
+      `;
+    }
+
+    document.getElementById('event-input').addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submitInquiry();
+    });
+
+    applyStaticI18n();
+    loadAlerts(false);
   </script>
 </body>
 </html>
