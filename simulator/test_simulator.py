@@ -635,6 +635,35 @@ class TestChinaSimulator(unittest.TestCase):
         self.assertEqual(d2["nation_profile"]["iso_code"], "DEU")
         self.assertEqual(d2["plain_judgment"]["persona_nickname"], "Rule-Bound Engineer")
 
+    def test_domain_specific_war_vs_trade_vs_macro_coherence(self) -> None:
+        # 1. Direct hot war ("中国和台湾打起来了") MUST hit wartime survival regime (>85%) with zero tariff/consumer-stimulus nonsense
+        tw_chn = predict_black_swan_reaction("中国和台湾打起来了", use_live_data=False, iso_code="AUTO", lang="zh")
+        self.assertEqual(tw_chn["nation_profile"]["iso_code"], "CHN")
+        self.assertTrue(tw_chn["parsed_shock"]["war_active"])
+        self.assertEqual(tw_chn["plain_judgment"]["event_domain"], "kinetic_war")
+        self.assertGreaterEqual(tw_chn["post_event_prediction"]["hardline_probability"], 0.85)
+        self.assertGreaterEqual(tw_chn["post_event_prediction"]["action_4d"]["external_counterstrike"], 0.85)
+        self.assertLessEqual(tw_chn["post_event_prediction"]["action_4d"]["tactical_openness"], 0.20)
+        joined_zh = tw_chn["plain_judgment"]["headline_verdict"] + " ".join(tw_chn["plain_judgment"]["likely_actions"])
+        self.assertNotIn("对等关税", joined_zh)
+        self.assertNotIn("务实促消费", joined_zh)
+        self.assertIn("战时", joined_zh)
+
+        # 2. Same war viewed from Singapore (Survival CEO bystander) -> neutral safe-haven, NOT belligerent war posture!
+        tw_sgp = predict_black_swan_reaction("中国和台湾打起来了", use_live_data=True, iso_code="SGP", lang="zh")
+        self.assertLess(tw_sgp["post_event_prediction"]["hardline_probability"], 0.55)
+        self.assertIn("中立", tw_sgp["plain_judgment"]["headline_verdict"])
+
+        # 3. Same war viewed from USA (Rule-Breaking Entrepreneur stakeholder) -> high sanctions/deterrence + weighing costs
+        tw_usa = predict_black_swan_reaction("中国和台湾打起来了", use_live_data=True, iso_code="USA", lang="zh")
+        self.assertGreaterEqual(tw_usa["post_event_prediction"]["hardline_probability"], 0.72)
+        self.assertIn("制裁", tw_usa["plain_judgment"]["headline_verdict"])
+
+        # 4. Macro shock ("日本央行超预期加息") -> financial_macro domain, NO tariff/war hallucination
+        jpn_rate = predict_black_swan_reaction("日本央行超预期加息", use_live_data=True, iso_code="AUTO", lang="zh")
+        self.assertEqual(jpn_rate["plain_judgment"]["event_domain"], "financial_macro")
+        self.assertIn("汇率", jpn_rate["plain_judgment"]["headline_verdict"])
+
 
 if __name__ == "__main__":
     unittest.main()

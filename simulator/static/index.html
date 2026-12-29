@@ -470,9 +470,11 @@
           ['日本央行超预期加息', '日本央行超预期加息叠加日元剧烈震荡', 'JPN'],
         ],
         redlineHit: '⚠️ 踩中死穴红线',
+        warActiveTag: '🚨 最高级热战状态',
         redlineSafe: '未踩死穴红线',
         taglinePrefix: '性格底色：',
         probLbl: '采取强硬姿态的概率',
+        probLblWar: '战时强硬 / 动员姿态概率',
         probBefore: '遇事前原本',
         nerveLbl: '🧠 这件事戳中了它哪根神经：',
         doHead: '✔ 按这个性格，它大概率会怎么做',
@@ -480,9 +482,15 @@
         fourHead: '🎯 四个方向的出牌力度（括号为遇事后的变化）',
         dims: [
           ['external_counterstrike', '对外硬碰硬反制', '#f87171'],
-          ['industrial_mobilization', '集中资源搞自主替代', '#a78bfa'],
+          ['industrial_mobilization', '集中资源战略/产业动员', '#a78bfa'],
           ['domestic_control', '对内收紧秩序风控', '#38bdf8'],
           ['tactical_openness', '务实谈生意 / 松绑', '#34d399'],
+        ],
+        dimsWar: [
+          ['external_counterstrike', '战时军事 / 反制威慑力度', '#f87171'],
+          ['industrial_mobilization', '战时战略与资源动员', '#a78bfa'],
+          ['domestic_control', '对内金融 / 资本 / 秩序严控', '#38bdf8'],
+          ['tactical_openness', '外交降级与谈判意愿', '#34d399'],
         ],
         whyHead: '💬 为什么按性格会这样选？',
         futureHead: '⏳ 接下来 4 个季度的大致走势',
@@ -539,9 +547,11 @@
           ['Surprise Bank of Japan hike', 'Bank of Japan delivers a surprise interest rate hike triggering yen turmoil', 'JPN'],
         ],
         redlineHit: '⚠️ Core Red Line Crossed',
+        warActiveTag: '🚨 Active Armed Conflict',
         redlineSafe: 'Red Lines Intact',
         taglinePrefix: 'Core trait: ',
         probLbl: 'Odds of Hardline Response',
+        probLblWar: 'Wartime / Hardline Posture',
         probBefore: 'Baseline before event',
         nerveLbl: '🧠 Which Psychological Nerve This Hit: ',
         doHead: '✔ Most Likely Moves (Given This Personality)',
@@ -549,9 +559,15 @@
         fourHead: '🎯 4-Axis Response Intensity (Shift After Event)',
         dims: [
           ['external_counterstrike', 'External Retaliation', '#f87171'],
-          ['industrial_mobilization', 'Domestic Mobilization', '#a78bfa'],
+          ['industrial_mobilization', 'Strategic / Industrial Mobilization', '#a78bfa'],
           ['domestic_control', 'Internal Risk Control', '#38bdf8'],
           ['tactical_openness', 'Pragmatic Deal / Opening', '#34d399'],
+        ],
+        dimsWar: [
+          ['external_counterstrike', 'Wartime Deterrence / Counterstrike', '#f87171'],
+          ['industrial_mobilization', 'Wartime Strategic Mobilization', '#a78bfa'],
+          ['domestic_control', 'Domestic Financial & Order Control', '#38bdf8'],
+          ['tactical_openness', 'Diplomatic Off-Ramp Openness', '#34d399'],
         ],
         whyHead: '💬 Why This Personality Chooses These Moves',
         futureHead: '⏳ Expected Trajectory Over the Next 4 Quarters',
@@ -749,7 +765,9 @@
       const doItems = (pj.likely_actions || []).map(x => `<li>${esc(x)}</li>`).join('');
       const dontItems = (pj.unlikely_actions || []).map(x => `<li>${esc(x)}</li>`).join('');
 
-      const actionHtml = t.dims.map(([key, label, dcol]) => {
+      const isWar = Boolean(pj.war_active);
+      const dimsList = isWar ? t.dimsWar : t.dims;
+      const actionHtml = dimsList.map(([key, label, dcol]) => {
         const bv = b.action_4d[key] || 0;
         const pv = p.action_4d[key] || 0;
         const diff = (pv - bv) * 100;
@@ -780,19 +798,27 @@
         ? t.engineLlm(pj.narrated_by.slice(4))
         : t.engineLocal;
 
+      const statusBadge = isWar
+        ? `<span class="pill danger" style="margin-left:6px;">${esc(t.warActiveTag)}</span>`
+        : `<span class="pill ${p.trauma_active ? 'danger' : 'low'}" style="margin-left:6px;">${esc(p.trauma_active ? t.redlineHit : t.redlineSafe)}</span>`;
+      const domainBadge = pj.event_domain_label
+        ? `<span class="pill" style="margin-left:6px;">${esc(pj.event_domain_label)}</span>`
+        : '';
+
       document.getElementById('result-box').innerHTML = `
         <div class="res-header">
           <div style="flex:1;min-width:260px;">
             <div style="margin-bottom:6px;">
               <span class="pill" style="font-size:0.8rem;">${esc(cname)} · ${esc(pj.persona_nickname || '')}</span>
-              <span class="pill ${p.trauma_active ? 'danger' : 'low'}" style="margin-left:6px;">${esc(p.trauma_active ? t.redlineHit : t.redlineSafe)}</span>
+              ${statusBadge}
+              ${domainBadge}
               <span class="pill" style="margin-left:6px;">${esc(modeTag)}</span>
             </div>
             <div style="font-size:1.05rem;font-weight:700;color:#fff;">${esc(pj.headline_verdict || '')}</div>
             <div class="hint" style="margin-top:4px;">${esc(t.taglinePrefix)}${esc(pj.persona_tagline || '')}</div>
           </div>
           <div>
-            <div class="hint" style="text-align:right;">${esc(t.probLbl)}</div>
+            <div class="hint" style="text-align:right;">${esc(isWar ? t.probLblWar : t.probLbl)}</div>
             <div class="res-prob" style="color:${col}">${probPct}%</div>
             <div class="hint" style="text-align:right;">${esc(t.probBefore)} ${(b.hardline_probability * 100).toFixed(0)}% (${deltaP >= 0 ? '+' : ''}${deltaP.toFixed(0)}%)</div>
           </div>

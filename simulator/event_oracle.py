@@ -18,6 +18,7 @@ from simulator.closed_loop import (
     compile_fine_grained_shocks,
     run_china_closed_loop,
 )
+from simulator.domain_playbooks import get_domain_playbook
 from simulator.engine import (
     _clamp,
     compute_asymmetric_extraction_signaling,
@@ -26,7 +27,7 @@ from simulator.engine import (
     load_nation_card,
     predict_multidimensional_response,
 )
-from simulator.live_feeds import fetch_live_macro_snapshot, parse_event_text_to_shock
+from simulator.live_feeds import EVENT_DOMAIN_LABELS, fetch_live_macro_snapshot, parse_event_text_to_shock
 from simulator.llm_enhancer import llm_narrate_judgment, llm_parse_event
 from simulator.models import EnvironmentState
 from simulator.multination_panel import EIGHT_NATIONS, load_cached_multination_panel
@@ -221,129 +222,75 @@ def _build_plain_judgment(
     delta_pp = (p_capped - b_capped) * 100.0
     dt_m = round(base_env.months_to_cycle_node)
 
+    event_domain = parsed.get("event_domain", "general")
+    war_active = bool(parsed.get("war_active", False))
+    direct_parties = parsed.get("direct_parties") or []
+    is_direct_party = (not war_active) or (iso_code in direct_parties) or (len(direct_parties) == 0)
+    lbl_zh, lbl_en = EVENT_DOMAIN_LABELS.get(event_domain, ("综合情景脉冲", "General Event"))
+    domain_label = lbl_en if is_en else lbl_zh
+
+    pb = get_domain_playbook(
+        iso_code=iso_code,
+        event_domain=event_domain,
+        is_direct_party=is_direct_party,
+        lang="en" if is_en else "zh",
+        prof=prof,
+        cname=cname,
+    )
+    nerve_hit = pb["nerve"]
+    likely_actions = list(pb["do"])[:3]
+    unlikely_actions = list(pb["dont"])[:2]
+    headline_verdict = pb["headline"]
+
     if is_en:
-        if post_env.trauma_trigger:
-            nerve_hit = f"Red line crossed for {cname} ({nick}): {prof['redline_plain']}. Once this nerve is struck, normal commercial math pauses and security-first defense takes over."
-        elif parsed["delta_truce_window"] > 0.15:
-            nerve_hit = f"Clear off-ramp detected with no core red lines breached. For {cname} ({nick}), that immediately shifts focus back to pragmatic deal-making and locking in concrete gains."
-        elif post_env.real_cushion < 0.34:
-            nerve_hit = f"Combined with already tight domestic buffers, this shock pushes {cname} ({nick}) near its cash-cushion floor—pressuring leadership to restrain escalation and protect core economic stability."
-        elif parsed["domestic_stress_shock"] > 10.0:
-            nerve_hit = f"This hits {cname} ({nick}) primarily through domestic pressure (jobs, inflation, or fiscal strain). Instinct #1 is to keep the home front stable rather than gamble externally."
-        else:
-            nerve_hit = f"No existential red line crossed yet, but it tests {cname} ({nick})'s boundaries—prompting firm posture on the surface paired with disciplined cost calculation underneath."
-
-        likely_actions: List[str] = []
-        unlikely_actions: List[str] = []
-        if post_env.trauma_trigger or post_4d["external_counterstrike"] >= 0.55:
-            likely_actions.append(prof["hardline_do"])
-        if post_4d["domestic_control"] >= 0.58 or post_4d["industrial_mobilization"] >= 0.58:
-            likely_actions.append(prof["control_do"])
-        if post_4d["tactical_openness"] >= 0.48 or parsed["delta_truce_window"] > 0.15:
-            likely_actions.append(prof["open_do"])
-        if post_env.real_cushion < 0.38 or esi_post >= 0.62:
-            likely_actions.append(prof["crunch_do"])
-        if len(likely_actions) < 2:
-            likely_actions.append(prof["control_do"] if p_capped >= 0.5 else prof["open_do"])
-        likely_actions = [a[0].upper() + a[1:] for a in list(dict.fromkeys(likely_actions))[:3]]
-
-        if post_env.trauma_trigger or p_capped >= 0.60:
-            unlikely_actions.append("Back down quickly or trade away core security lines for short-term commercial relief.")
-            if post_4d["tactical_openness"] < 0.45:
-                unlikely_actions.append("Offer sweeping unilateral concessions while domestic resolve is being tested.")
-        elif parsed["delta_truce_window"] > 0.15 or p_capped < 0.42:
-            unlikely_actions.append("Escalate recklessly into an uncontrolled rupture when a practical off-ramp is open.")
-            unlikely_actions.append("Walk away from tangible economic stabilization to score purely rhetorical points.")
-        else:
-            unlikely_actions.append("Trigger an open-ended, uncontained confrontation before a core red line is actually breached.")
-            unlikely_actions.append("Abandon domestic risk controls for an uncalibrated policy gamble.")
-
-        if post_env.trauma_trigger:
-            headline_verdict = f"Red line hit: {cname} ({nick}) is likely to {prof['hardline_do']}."
-        elif parsed["delta_truce_window"] > 0.15:
-            headline_verdict = f"Pragmatic pivot: {cname} ({nick}) is likely to {prof['open_do']}."
-        elif p_capped >= 0.55:
-            headline_verdict = f"Firm stance: {cname} ({nick}) is likely to {likely_actions[0][0].lower() + likely_actions[0][1:]}."
-        else:
-            headline_verdict = f"Measured posture: {cname} ({nick}) is likely to {likely_actions[0][0].lower() + likely_actions[0][1:]}."
-
         econ_word = "Heavy (tight margins)" if esi_post >= 0.60 else ("Moderate (tight balance)" if esi_post >= 0.45 else "Mild (comfortable room)")
         cushion_word = "Near warning floor" if post_env.real_cushion < 0.35 else ("Tight—must ration carefully" if post_env.real_cushion < 0.50 else "Relatively ample")
-        nerve_word = "High alert" if eff_post["N_eff"] >= 0.70 else ("Elevated vigilance" if eff_post["N_eff"] >= 0.55 else "Steady")
+        nerve_word = "Wartime mobilization" if (war_active and is_direct_party) else ("High alert" if (eff_post["N_eff"] >= 0.70 or war_active) else ("Elevated vigilance" if eff_post["N_eff"] >= 0.55 else "Steady"))
         cycle_word = f"Approaching major election/congress (~{dt_m} months away, amplifying stability bias)" if dt_m <= 12 else f"~{dt_m} months to next election/congress"
 
+        if war_active and is_direct_party:
+            q_turn = "Quarters 1–2 sit at peak wartime mobilization, capital/FX controls, and deterrence signaling; only by quarters 3–4—once battlefield facts, resource burn, and outside intervention costs crystallize—do new ceasefire or settlement tracks open."
+        elif war_active:
+            q_turn = "Quarters 1–2 center on emergency sanctions/allied alignment and energy-shipping shock absorption; by quarters 3–4, economic inflation and supply-chain adaptation reshape how far third parties stay committed."
+        elif p_capped >= 0.55:
+            q_turn = "Expect the sharpest posture in quarters 1–2 to establish boundaries and deterrence; by quarters 3–4, accumulating economic costs on both sides typically reopen pragmatic bargaining windows."
+        else:
+            q_turn = "Expect measured, pragmatic management in the near term—watch whether fresh red-line provocations or sharper domestic strain shift the balance later."
+
         plain_reasons = [
-            f"[Current Footing] Before this shock, {cname} faces {econ_word.lower()} economic pressure, {cushion_word.lower()} domestic buffers, and is {cycle_word.lower()}. That sets its starting mood toward {'protecting stability first' if esi_post >= 0.55 else 'operating from a calmer position'}.",
-            f"[Why This Personality Reacts This Way] As a '{nick}' ({prof['tagline']}), this event moves {cname}'s hardline odds from {b_capped:.0%} to {p_capped:.0%} ({delta_pp:+.0f} pts). Its #1 expected move is to {likely_actions[0][0].lower() + likely_actions[0][1:]}.",
-            f"[2–4 Quarter Turning Point] {'Expect the sharpest posture in the first 1–2 quarters to establish deterrence; by quarters 3–4, rising economic costs on both sides typically reopen pragmatic bargaining windows.' if p_capped >= 0.5 else 'Expect measured, pragmatic management in the near term—watch whether fresh red-line provocations or sharper domestic strain shift the balance later.'}",
+            f"[Current Footing] Before this shock, {cname} faces {econ_word.lower()} economic pressure, {cushion_word.lower()} domestic buffers, and is {cycle_word.lower()}.",
+            f"[Why This Personality Reacts This Way] As a '{nick}' ({prof['tagline']}), facing \"{event_text}\" ({domain_label}) shifts {cname}'s hardline posture odds from {b_capped:.0%} to {p_capped:.0%} ({delta_pp:+.0f} pts). Top move: {likely_actions[0]}",
+            f"[2–4 Quarter Turning Point] {q_turn}",
         ]
         pressure_plain = [
+            {"label": "Scenario Domain", "value": domain_label},
             {"label": "Economic Pressure", "value": econ_word},
-            {"label": "Domestic Buffer", "value": cushion_word},
             {"label": "Alert Level", "value": nerve_word},
             {"label": "Political Cycle", "value": f"~{dt_m} mo to next milestone"},
         ]
     else:
-        # 1. Which personality nerve did this event hit?
-        if post_env.trauma_trigger:
-            nerve_hit = f"⚠️ 直接踩中{cname}（{nick}）的死穴红线：{prof['redline_plain']}。按这个性格，一旦破防就会立刻停掉日常商业算账，切入“先保底线、再算盈亏”的强硬模式。"
-        elif parsed["delta_truce_window"] > 0.15:
-            nerve_hit = f"✅ 这件事没有触碰底线，反而递出了明确台阶。按{cname}（{nick}）的脾气，只要面子和底线安全，会立刻切回务实算账，抓住机会锁定现实利益。"
-        elif post_env.real_cushion < 0.34:
-            nerve_hit = f"💡 事件叠加当下偏紧的家底，把{cname}（{nick}）逼近了“手头余粮警戒线”。压力过大反而会倒逼它克制硬扛，优先稳住经济和现金流基本盘。"
-        elif parsed["domestic_stress_shock"] > 10.0:
-            nerve_hit = f"🟠 这件事主要往{cname}（{nick}）的内部痛点施压（就业、通胀或债务负担）。按它的性格，第一反应是先稳住内部别出乱子，不会轻易对外冒险。"
-        else:
-            nerve_hit = f"🔵 这件事尚未触及死穴，但在试探{cname}（{nick}）的容忍边界。它会按惯常性格“一边亮明态度防被看轻，一边盯着实际代价算细账”。"
-
-        # 2. Concrete likely vs unlikely actions driven by 4D scores + personality
-        likely_actions = []
-        unlikely_actions = []
-        if post_env.trauma_trigger or post_4d["external_counterstrike"] >= 0.55:
-            likely_actions.append(prof["hardline_do"])
-        if post_4d["domestic_control"] >= 0.58 or post_4d["industrial_mobilization"] >= 0.58:
-            likely_actions.append(prof["control_do"])
-        if post_4d["tactical_openness"] >= 0.48 or parsed["delta_truce_window"] > 0.15:
-            likely_actions.append(prof["open_do"])
-        if post_env.real_cushion < 0.38 or esi_post >= 0.62:
-            likely_actions.append(prof["crunch_do"])
-        if len(likely_actions) < 2:
-            likely_actions.append(prof["control_do"] if p_capped >= 0.5 else prof["open_do"])
-        likely_actions = list(dict.fromkeys(likely_actions))[:3]
-
-        if post_env.trauma_trigger or p_capped >= 0.60:
-            unlikely_actions.append("短期内主动服软让步，或为了短期商业利益牺牲核心底线")
-            if post_4d["tactical_openness"] < 0.45:
-                unlikely_actions.append("立刻推出无条件全面让利或单方面大幅松绑")
-        elif parsed["delta_truce_window"] > 0.15 or p_capped < 0.42:
-            unlikely_actions.append("主动把局势往全面翻脸或失控对抗的方向升级")
-            unlikely_actions.append("放着现成的缓冲台阶不接、硬要把摩擦扩大化")
-        else:
-            unlikely_actions.append("在底线没被踩穿之前，主动掀翻桌子打一场成本失控的消耗战")
-            unlikely_actions.append("完全放弃对内风控去搞毫无节制的豪赌")
-
-        if post_env.trauma_trigger:
-            headline_verdict = f"踩中红线：{cname}（{nick}）大概率{likely_actions[0]}。"
-        elif parsed["delta_truce_window"] > 0.15:
-            headline_verdict = f"务实接招：{cname}（{nick}）大概率{likely_actions[0]}。"
-        elif p_capped >= 0.55:
-            headline_verdict = f"偏强硬应对：{cname}（{nick}）大概率{likely_actions[0]}。"
-        else:
-            headline_verdict = f"克制稳盘：{cname}（{nick}）大概率{likely_actions[0]}。"
-
         econ_word = "偏重（手头吃紧）" if esi_post >= 0.60 else ("适中（紧平衡）" if esi_post >= 0.45 else "较轻（余粮较足）")
         cushion_word = "逼近警戒线" if post_env.real_cushion < 0.35 else ("偏紧需省着用" if post_env.real_cushion < 0.50 else "相对充裕")
-        nerve_word = "高度戒备" if eff_post["N_eff"] >= 0.70 else ("偏敏感" if eff_post["N_eff"] >= 0.55 else "相对平稳")
+        nerve_word = "最高级战时动员" if (war_active and is_direct_party) else ("高度戒备" if (eff_post["N_eff"] >= 0.70 or war_active) else ("偏敏感" if eff_post["N_eff"] >= 0.55 else "相对平稳"))
         cycle_word = f"临近重要换届/大会（约 {dt_m} 个月，求稳惯性放大）" if dt_m <= 12 else f"距下次大选/换届还有约 {dt_m} 个月"
 
+        if war_active and is_direct_party:
+            q_turn = "前 1–2 个季度处于战时动员、金融资本严控与外部防介入威慑的最高峰值期，日常和平期经济算盘暂停；要到第 3–4 季度，等战场态势定型、能源金融消耗与外部介入代价彻底明朗后，才可能出现新的停火或重构窗口。"
+        elif war_active:
+            q_turn = "前 1–2 个季度重点是紧急防外溢（能源航运、金融避险、盟友制裁表态与撤侨）；到第 3–4 季度，输入性通胀和供应链重构的真实账单显现后，各国站队力度会迅速向现实利益靠拢。"
+        elif p_capped >= 0.55:
+            q_turn = "前 1–2 个季度姿态会最硬、表态和动作都会先立住底线；到第 3–4 季度，等经济代价和对手痛感双双显现，才会重新评估是否进入务实谈条件窗口。"
+        else:
+            q_turn = "短期大概率维持克制与务实周旋，重点观察后续外部是否再出踩红线的突发挑衅，以及国内经济压力有没有进一步加剧。"
+
         plain_reasons = [
-            f"【当下家底与心态】在出这件事之前，{cname}当前经济承压{econ_word}、手头余粮{cushion_word}，{cycle_word}。这决定了它原本的起跑姿态是“{'偏防风险、更想稳盘' if esi_post >= 0.55 else '手里有牌、相对从容'}”。",
-            f"【为什么按性格会这么选】{cname}属于典型的「{nick}」（{prof['tagline']}）。面对“{event_text}”，强硬倾向从 {b_capped:.0%} 变为 {p_capped:.0%}（{delta_pp:+.0f} 个百分点），因此排在最前面的动作是：{likely_actions[0]}。",
-            f"【未来 2–4 个季度的拐点】{'前 1–2 个季度姿态会最硬、表态和动作都会先立住底线；到第 3–4 季度，等经济代价和对手痛感双双显现，才会重新评估是否进入务实谈条件窗口。' if p_capped >= 0.5 else '短期大概率维持克制与务实周旋，重点观察后续外部是否再出踩红线的突发挑衅，以及国内经济压力有没有进一步加剧。'}",
+            f"【当下家底与心态】在出这件事之前，{cname}当前经济承压{econ_word}、手头余粮{cushion_word}，{cycle_word}。",
+            f"【为什么按性格会这么选】{cname}属于典型的「{nick}」（{prof['tagline']}）。面对「{domain_label}」事件“{event_text}”，强硬/动员姿态概率从 {b_capped:.0%} 变为 {p_capped:.0%}（{delta_pp:+.0f} 个百分点），排在最前面的动作是：{likely_actions[0]}。",
+            f"【未来 2–4 个季度的拐点】{q_turn}",
         ]
         pressure_plain = [
+            {"label": "事件情景类型", "value": domain_label},
             {"label": "当下经济压力", "value": econ_word},
-            {"label": "家底余粮缓冲", "value": cushion_word},
             {"label": "当下戒备状态", "value": nerve_word},
             {"label": "政治周期节奏", "value": f"距大选/大会约 {dt_m} 个月"},
         ]
@@ -376,6 +323,10 @@ def _build_plain_judgment(
         "country_name": cname,
         "persona_nickname": nick,
         "persona_tagline": prof["tagline"],
+        "event_domain": event_domain,
+        "event_domain_label": domain_label,
+        "war_active": war_active,
+        "is_direct_party": is_direct_party,
         "headline_verdict": headline_verdict,
         "nerve_hit": nerve_hit,
         "likely_actions": likely_actions,
@@ -611,25 +562,98 @@ def predict_black_swan_reaction(
     base_env, snapshot_info = _build_nation_baseline_env(resolved_iso, use_live_data, months_to_cycle_node)
     parsed = llm_parsed if llm_parsed else parse_event_text_to_shock(event_text)
     parsed.setdefault("parsed_by", "local_rules")
+    # Ensure rule-level domain / war detection always enriches LLM parses cleanly
+    rule_meta = parse_event_text_to_shock(event_text)
+    for _k in ("event_domain", "event_domain_label_zh", "event_domain_label_en", "war_active", "direct_parties"):
+        parsed.setdefault(_k, rule_meta[_k])
+    if rule_meta["war_active"]:
+        parsed["war_active"] = True
+        parsed["event_domain"] = "kinetic_war"
+        parsed["event_domain_label_zh"] = rule_meta["event_domain_label_zh"]
+        parsed["event_domain_label_en"] = rule_meta["event_domain_label_en"]
+        parsed["trauma_trigger"] = True
+
+    war_active = bool(parsed.get("war_active", False))
+    direct_parties = parsed.get("direct_parties") or []
+    is_direct_party = (not war_active) or (resolved_iso in direct_parties) or (len(direct_parties) == 0)
 
     # Apply parsed black-swan event onto current baseline EnvironmentState
     post_env = EnvironmentState(**base_env.__dict__)
-    post_env.external_shock = round(max(0.05, min(1.0, base_env.external_shock + parsed["delta_external_shock"])), 4)
+    ext_scale = 1.0 if is_direct_party else (0.72 if resolved_iso in ("USA", "JPN") else (0.45 if resolved_iso == "SGP" else 0.58))
+    post_env.external_shock = round(max(0.05, min(1.0, base_env.external_shock + parsed["delta_external_shock"] * ext_scale)), 4)
     post_env.rival_pain = round(max(0.05, min(1.0, base_env.rival_pain + parsed["delta_truce_window"])), 4)
     post_env.global_liquidity_squeeze = round(max(0.10, min(1.0, base_env.global_liquidity_squeeze + parsed["delta_gfc"])), 4)
     dom_shift = parsed["domestic_stress_shock"] / 100.0
     post_env.misery_index = round(max(0.10, min(0.98, base_env.misery_index + 0.65 * dom_shift)), 4)
     post_env.proxy_stress = round(max(0.15, min(0.98, base_env.proxy_stress + 0.70 * dom_shift)), 4)
     post_env.real_cushion = round(max(0.16, min(0.88, base_env.real_cushion - 0.55 * dom_shift - 0.25 * max(0.0, parsed["delta_external_shock"]))), 4)
-    post_env.trauma_trigger = bool(base_env.trauma_trigger or parsed["trauma_trigger"])
+    # Trauma red line triggers directly for non-war target events, war belligerents, or frontline war stakeholders
+    if war_active:
+        post_env.trauma_trigger = bool(is_direct_party or resolved_iso in ("USA", "JPN"))
+        if is_direct_party:
+            post_env.external_shock = 1.0
+    else:
+        post_env.trauma_trigger = bool(base_env.trauma_trigger or parsed["trauma_trigger"])
 
     active_theories = {"v1_base_ocean", "v2_econ_scarcity_signaling", "v3_rival_asymmetry", "v4_global_financial_cycle"}
     base_prob, base_4d, _ = predict_multidimensional_response(
         traits, base_env, active_theories=active_theories, use_dynamic_hijack=True
     )
+
+    # Amygdala Hijack fix: when a core trauma red line or hot war is active, suppress peacetime
+    # Drazen-Grilli consumer-stimulus softening so low cash cushions never cancel wartime survival posture.
+    eval_env = EnvironmentState(**post_env.__dict__)
+    if eval_env.trauma_trigger:
+        eval_env.real_cushion = max(0.40, base_env.real_cushion)
+
     post_prob, post_4d, bd_post = predict_multidimensional_response(
-        traits, post_env, active_theories=active_theories, use_dynamic_hijack=True
+        traits, eval_env, active_theories=active_theories, use_dynamic_hijack=True
     )
+
+    # Calibrated Wartime / Red-Line Survival Hijack bounds (prevents negative-logit attenuation)
+    if war_active and is_direct_party:
+        post_prob = max(
+            post_prob,
+            _clamp(0.84 + 0.09 * traits.neuroticism + 0.04 * (1.0 - traits.openness) - 0.04 * traits.agreeableness, 0.85, 0.95),
+        )
+        post_4d = {
+            "domestic_control": round(max(post_4d["domestic_control"], _clamp(0.76 + 0.20 * traits.conscientiousness, 0.82, 0.96)), 4),
+            "industrial_mobilization": round(max(post_4d["industrial_mobilization"], _clamp(0.80 + 0.14 * traits.conscientiousness, 0.84, 0.96)), 4),
+            "external_counterstrike": round(max(post_4d["external_counterstrike"], _clamp(0.84 + 0.10 * traits.neuroticism, 0.86, 0.96)), 4),
+            "tactical_openness": round(min(post_4d["tactical_openness"], _clamp(0.08 + 0.10 * traits.openness, 0.06, 0.18)), 4),
+        }
+        bd_post["hijack_intensity"] = round(max(float(bd_post.get("hijack_intensity", 0.0)), 0.92), 4)
+    elif war_active and not is_direct_party:
+        if resolved_iso == "SGP":
+            # Survival CEO reacts to regional war with neutral safe-haven vigilance, NOT belligerence
+            post_prob = _clamp(min(post_prob, 0.46), 0.36, 0.48)
+            post_4d = {
+                "domestic_control": round(max(post_4d["domestic_control"], 0.74), 4),
+                "industrial_mobilization": round(_clamp(post_4d["industrial_mobilization"], 0.45, 0.65), 4),
+                "external_counterstrike": round(min(post_4d["external_counterstrike"], 0.30), 4),
+                "tactical_openness": round(max(post_4d["tactical_openness"], 0.62), 4),
+            }
+        elif resolved_iso in ("USA", "JPN"):
+            floor_p = 0.76 if resolved_iso == "USA" else 0.70
+            ceil_p = 0.84 if resolved_iso == "USA" else 0.78
+            post_prob = _clamp(max(post_prob, floor_p), floor_p, ceil_p)
+            post_4d = {
+                "domestic_control": round(_clamp(max(post_4d["domestic_control"], 0.62), 0.62, 0.78), 4),
+                "industrial_mobilization": round(_clamp(max(post_4d["industrial_mobilization"], 0.68), 0.68, 0.82), 4),
+                "external_counterstrike": round(_clamp(max(post_4d["external_counterstrike"], 0.76 if resolved_iso == "USA" else 0.62), 0.62, 0.84 if resolved_iso == "USA" else 0.72), 4),
+                "tactical_openness": round(_clamp(min(post_4d["tactical_openness"], 0.28), 0.16, 0.30), 4),
+            }
+            bd_post["hijack_intensity"] = round(max(float(bd_post.get("hijack_intensity", 0.0)), 0.68), 4)
+    elif post_env.trauma_trigger and is_direct_party:
+        # Non-war core red-line breach (sovereignty crisis or full chip blockade) must decisively exceed neutral
+        post_prob = max(post_prob, _clamp(0.60 + 0.14 * traits.neuroticism, 0.62, 0.78))
+        post_4d = {
+            **post_4d,
+            "external_counterstrike": round(max(post_4d["external_counterstrike"], 0.66), 4),
+            "industrial_mobilization": round(max(post_4d["industrial_mobilization"], 0.66), 4),
+            "tactical_openness": round(min(post_4d["tactical_openness"], 0.36), 4),
+        }
+        bd_post["hijack_intensity"] = round(max(float(bd_post.get("hijack_intensity", 0.0)), 0.55), 4)
 
     esi_post = compute_esi(
         post_env.misery_index,
@@ -698,11 +722,11 @@ def predict_black_swan_reaction(
         FineGrainedShock(
             tariff_shock=parsed["tariff_shock"],
             tech_embargo=parsed["tech_embargo"],
-            geopolitical_friction=parsed["geopolitical_friction"],
+            geopolitical_friction=parsed["geopolitical_friction"] * (1.0 if is_direct_party else 0.65),
             global_demand_shift=parsed["global_demand_shift"],
             domestic_stress_shock=parsed["domestic_stress_shock"],
             start_quarter=1,
-            duration_quarters=2,
+            duration_quarters=4 if (war_active and is_direct_party) else 2,
         )
     )
     cascade_recs, _ = run_china_closed_loop(traits, dyn0, num_quarters=8, shocks=shocks)
